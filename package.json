@@ -1,0 +1,15 @@
+{
+  "name": "playwright-ai-automation-framework",
+  "version": "1.0.0",
+  "description": "An enterprise-grade test automation framework built with Playwright and TypeScript, integrating Web E2E testing, API testing, CI/CD, Allure reporting, and AI-powered workflows through MCP.",
+  "main": "index.js",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}
