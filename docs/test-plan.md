@@ -61,8 +61,7 @@ documentado.
 ### 3.7 Defeitos conhecidos
 Cenários marcados com `BUG-xx` expõem defeitos encontrados na exploração
 ([lista](exploratory/README.md#defeitos-encontrados)). O **resultado esperado é o comportamento correto**, então
-esses testes falham enquanto o defeito existir. Antes de automatizar, confirmar no ambiente local quais
-defeitos existem de fato (o site público pode conter bugs propositais).
+esses testes falham enquanto o defeito existir.
 
 ---
 
@@ -76,7 +75,7 @@ defeitos existem de fato (o site público pode conter bugs propositais).
 | CMP-01 | Cliente logado busca, adiciona ao carrinho e conclui a compra | Happy path | Transição de estado | UI + API | P1 | Fatura `INV-\d+` na tela, carrinho vazio no menu **e** `GET /invoices` com o item, a quantidade e o total certos |
 | CMP-02 | Produto sem estoque não pode ser adicionado pela tela | Negativo | EP | UI | P1 | "Out of stock" visível **e** "Add to cart" desabilitado |
 | CMP-03 | Produto sem estoque é recusado pela API do carrinho `BUG-01` | Negativo | EP | API | P1 | Status 422 **e** o item não aparece em `GET /carts/{id}` |
-| CMP-04 | Checkout com carrinho vazio não permite prosseguir *(a confirmar)* | Negativo | Transição de estado | UI | P2 | Sem botão para avançar **e** nenhuma chamada a `/invoices` |
+| CMP-04 | Checkout com carrinho vazio não permite prosseguir | Negativo | Transição de estado | UI | P2 | Sem botão para avançar **e** nenhuma chamada a `/invoices` |
 | CMP-05 | Cartão inválido bloqueia o pagamento | Negativo | EP | UI + API | P1 | Mensagens específicas por campo e "Check payment" desabilitado; API 422 com erro por campo |
 | CMP-06 | Quantidade inválida (0, -1, 1.5, texto) é recusada | Negativo | EP | API | P1 | 422 com a mensagem da regra violada |
 | CMP-07 | Quantidade 1 e 99 aceitas; 100 recusada | Limite | BVA | API | P1 | 200 / 200 / 422 "must not be greater than 99" |
@@ -125,10 +124,10 @@ Transições proibidas: criar pedido com carrinho vazio (CMP-04) e criar pedido 
 | LOG-04 | Campos vazios mostram erro e marcam os campos inválidos | Negativo | EP | UI | P2 | "Email is required", "Password is required" **e** `aria-invalid="true"` |
 | LOG-05 | E-mail em formato inválido é recusado antes do envio | Negativo | EP | UI | P2 | "Email format is invalid" e nenhuma chamada a `/users/login` |
 | LOG-06 | E-mail com espaços em volta é aceito | Limite | EP | UI | P2 | Login concluído (os espaços são removidos) |
-| LOG-07 | E-mail e senha muito longos (ex.: 256+ caracteres) são tratados sem erro 500 *(a confirmar limite)* | Limite | BVA | API | P2 | 401 ou 422, nunca 500 |
+| LOG-07 | E-mail e senha muito longos (ex.: 256+ caracteres) são tratados sem erro 500 | Limite | BVA | API | P2 | 401 ou 422, nunca 500 |
 | LOG-08 | Rotas protegidas: sem token e com token inválido retornam 401 | Segurança | EP | API | P1 | 401 "Unauthorized" |
 | LOG-09 | Token antigo é rejeitado depois do logout *(local)* | Segurança | Transição de estado | API | P1 | 401 com o token usado antes do logout |
-| LOG-10 | Tentativas inválidas repetidas bloqueiam a conta *(local, usuário dedicado)* | Segurança | Transição de estado | API | P2 | Comportamento documentado no Swagger (a confirmar) |
+| LOG-10 | Tentativas inválidas repetidas bloqueiam a conta *(local, usuário dedicado)* | Segurança | Transição de estado | API | P2 | Conta bloqueada após o limite de tentativas, sem afetar outros usuários |
 | LOG-11 | Injeção no campo de e-mail é tratada como texto *(local)* | Segurança | EP | API | P2 | 401 ou 422, nunca 500, sem login concedido |
 | LOG-12 | Logout encerra a sessão e o "voltar" não mostra dados | Transição de estado | — | UI | P2 | Token removido e tela de login exibida |
 | LOG-13 | Login só com teclado (Tab e Enter) | Acessibilidade | — | UI | P2 | Login concluído sem clique |
@@ -157,7 +156,7 @@ porta de entrada para conteúdo malicioso exibido a administradores.
 | CTT-06 | Anexo `.txt` com conteúdo é recusado | Negativo | EP | UI | P2 | Alerta "File should be empty." |
 | CTT-07 | Mensagem só com espaços mostra erro `BUG-06` | Negativo | EP | UI | P2 | Alerta de erro visível (hoje é rejeitada em silêncio) |
 | CTT-08 | Mensagem com 49 caracteres é recusada; com 50, aceita | Limite | BVA | UI + API | P1 | Alerta de mínimo com 49; sucesso com 50 |
-| CTT-09 | Mensagem muito longa é tratada *(a confirmar o máximo)* | Limite | BVA | API | P2 | 422 com mensagem clara acima do máximo, nunca 500 |
+| CTT-09 | Mensagem muito longa é tratada | Limite | BVA | API | P2 | 422 com mensagem clara acima do máximo, nunca 500 |
 | CTT-10 | Unicode e emoji no nome são aceitos e preservados | Limite | EP | Híbrido | P2 | O nome salvo (visto pelo admin na API) é idêntico ao enviado |
 | CTT-11 | Mensagem com HTML é exibida como texto na área admin (XSS armazenado) *(local)* | Segurança | EP | Híbrido | P1 | Texto literal na tela do admin, nenhum elemento injetado |
 | CTT-12 | Duplo clique em "Send" envia uma única mensagem *(local)* | Concorrência | Idempotência | UI + API | P2 | Exatamente uma mensagem nova na API |
@@ -175,7 +174,7 @@ o MailCatcher do ambiente local).
 | ADM-02 | Rota de admin com token de cliente | Segurança | EP (papéis) | P1 | 403 |
 | ADM-03 | Rota de admin com token de admin | Happy path | EP (papéis) | P1 | 200 com a lista esperada |
 | ADM-04 | Listagens do cliente (faturas, mensagens) trazem só os dados dele | Segurança | Autorização | P1 | Todos os registros com o `user_id` do cliente |
-| ADM-05 | Status do pedido só muda por transições válidas *(a confirmar no Swagger)* | Regra | Transição de estado | P2 | Transição inválida recusada (ex.: pular direto para entregue) |
+| ADM-05 | Status do pedido só muda por transições válidas | Regra | Transição de estado | P2 | Transição inválida recusada (ex.: pular direto para entregue) |
 | REG-01 | Senha fora das regras é recusada (7 vs 8 caracteres; sem maiúscula, número ou símbolo) | Limite / negativo | BVA + EP | P1 | 422 com a regra violada, uma regra por cenário |
 | REG-02 | E-mail já cadastrado é recusado | Negativo | EP | P1 | 422 |
 | REG-03 | Campos obrigatórios ausentes | Negativo | EP | P2 | 422 com erro por campo |

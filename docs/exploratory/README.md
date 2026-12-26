@@ -36,10 +36,6 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-10 | Botões sem nome acessível ("mostrar senha", remover item do carrinho) | Média (acessibilidade) | 04 |
 | BUG-11 | Mensagens de erro sem `role="alert"` no login e no cartão (no contato, têm) | Baixa (acessibilidade) | 04 |
 
-> **Atenção:** o site público exibe o banner "Practice Black Box Testing & Bug Hunting" e pode conter bugs
-> propositais. Antes de automatizar, confirmar no ambiente local (sprint sem bugs) quais defeitos existem de
-> fato. O resultado esperado de cada teste depende disso.
-
 ## Fora do site público (por ética)
 
 Testes que gravam conteúdo malicioso ou acessam dados de outras pessoas **não** foram feitos no ambiente

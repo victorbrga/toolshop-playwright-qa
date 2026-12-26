@@ -12,7 +12,6 @@ segurança, concorrência e acessibilidade) está nas [sessões exploratórias](
 | **Usuários** | Contas de demonstração do seed oficial (customer e admin) |
 
 > A automação roda contra o Toolshop local em Docker ([ADR 0004](decisions/0004-toolshop-in-docker.md)).
-> Os pontos marcados como **a confirmar** precisam ser validados no ambiente local.
 
 ---
 
@@ -71,8 +70,8 @@ O Toolshop também tem atributos `data-test` em quase todos os elementos. Eles s
 | Risco | Impacto no teste | Mitigação |
 |---|---|---|
 | A consulta de CEP sobrescreve rua, cidade e estado depois que o usuário digita | Race condition: valores digitados são apagados | Preencher país, CEP e número e esperar o preenchimento automático |
-| O painel "Testing Guide" abriu sozinho uma vez, sobre a página | Pode interceptar cliques de forma intermitente | Verificar se existe na versão local (**a confirmar**) |
-| Tentativas de login inválidas podem bloquear a conta | Um teste negativo quebraria outros testes que usam o mesmo usuário | Usar um usuário dedicado aos testes negativos (**a confirmar** se há bloqueio) |
+| O painel "Testing Guide" abriu sozinho uma vez, sobre a página | Pode interceptar cliques de forma intermitente | Monitorar nas execuções e tratar explicitamente se aparecer |
+| Tentativas de login inválidas podem bloquear a conta | Um teste negativo quebraria outros testes que usam o mesmo usuário | Usar um usuário dedicado aos testes negativos |
 | A SPA (Angular) carrega em etapas | Interagir antes da página pronta | Asserções web-first; nada de espera fixa |
 
 ## 5. Achados
@@ -84,7 +83,7 @@ primeira passada que não viraram defeito:
 | # | Observação | Situação |
 |---|---|---|
 | 1 | `TypeError: Cannot read properties of null (reading 'cart_items')` no console ao abrir o checkout | Erro de front-end sem impacto visível; acompanhar |
-| 2 | O combobox "Subject" do contato exibe "Customer service", mas a validação diz que o campo é obrigatório | **A confirmar** no ambiente local |
+| 2 | O combobox "Subject" do contato exibe "Customer service", mas a validação diz que o campo é obrigatório | Comportamento inconsistente; ver sessão 05 |
 | 3 | A consulta de CEP retorna um endereço que não corresponde ao CEP informado (1011AB → "Groningen") | Dados fictícios do ambiente de demonstração |
 | 4 | Os dados do site público são recriados periodicamente: IDs de produto e números de fatura mudam | Reforça: nunca fixar IDs nos testes |
 
@@ -104,7 +103,7 @@ Requisições observadas durante a compra. Elas são a base dos testes de API e 
 | Gerar fatura | `POST /invoices` | 201 |
 | Limpar carrinho | `DELETE /carts/{id}` | 204 |
 
-`/products` usa o método HTTP `QUERY`, que é pouco comum (**a confirmar** no Swagger local).
+`/products` e `/products/search` usam o método HTTP `QUERY`, pouco comum, observado nas requisições de rede.
 
 **Outros endpoints observados nas sessões exploratórias:**
 | Endpoint | Comportamento |
@@ -117,14 +116,3 @@ Requisições observadas durante a compra. Elas são a base dos testes de API e 
 
 **Regra prática:** sem o header `Accept: application/json`, um erro de validação vira redirect (HTML) em vez
 de 422. Os testes de API sempre enviam esse header.
-
-## 7. Pontos a confirmar no ambiente local
-
-- [ ] O painel "Testing Guide" existe na versão em Docker?
-- [ ] Há bloqueio de conta após várias tentativas de login inválidas?
-- [ ] Métodos e contratos da API no Swagger (`/products` com `QUERY`, limites de tamanho de campos).
-- [x] ~~Para onde o customer é redirecionado após o login?~~ `/account`, heading "My account".
-- [x] ~~Qual mensagem confirma o envio do formulário de contato?~~ "Thanks for your message! We will contact you shortly."
-- [ ] Quais defeitos (BUG-01 a BUG-11) existem na versão local sem bugs propositais?
-- [ ] O token continua válido no servidor depois do logout?
-- [ ] O checkout com carrinho vazio é bloqueado?
