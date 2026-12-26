@@ -8,6 +8,9 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 
+# Snapshots e logs gerados pelo Playwright MCP durante a exploração
+/.playwright-mcp/
+
 # Artefatos do Allure
 /allure-results/
 /allure-report/
