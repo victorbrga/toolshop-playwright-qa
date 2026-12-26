@@ -28,7 +28,7 @@ de QA:
 ## Como subir o Toolshop
 
 Os testes rodam contra o Toolshop local, não contra o site público
-(o motivo está no [ADR 0004](docs/decisions/0004-toolshop-em-docker.md)).
+(o motivo está no [ADR 0004](docs/decisions/0004-toolshop-in-docker.md)).
 Comandos do [README oficial](https://github.com/testsmith-io/practice-software-testing):
 
 ```bash
@@ -63,8 +63,18 @@ tests/
 pages/       Page Objects: ações e estados das telas, sem asserções
 fixtures/    fixtures customizadas do Playwright (usuário, página autenticada)
 docs/
-  decisions/ ADRs com as decisões de arquitetura
+  test-plan.md    o que é testado, em qual camada e por quê
+  exploration.md  exploração da aplicação: riscos, locators e mapa da API
+  exploratory/    sessões exploratórias (charters) e defeitos encontrados
+  decisions/      ADRs com as decisões de arquitetura
 ```
+
+## Plano de testes
+
+Os cenários foram priorizados por risco e distribuídos pela pirâmide. Cada fluxo crítico (compra, login e
+contato) tem happy path, cenários negativos, valores limite, segurança e concorrência, com técnica de teste e
+oráculo explícitos. Regras de negócio e autorização são testadas pela API.
+Veja o [plano de testes](docs/test-plan.md) e os [defeitos encontrados na exploração](docs/exploratory/README.md).
 
 ## Decisões de arquitetura
 
