@@ -20,4 +20,4 @@ O healer só é usado em falhas reais, com revisão humana.
 ## Consequências
 - Todo teste gerado passa por revisão (asserções reais, locators por papel).
 - Risco conhecido: o healer pode "consertar" um teste que falhou por um bug
-  real e mascarar uma regressão. A análise fica em `docs/ia-agents.md`.
+  real e mascarar uma regressão. A análise fica em `docs/ai-agents.md`.

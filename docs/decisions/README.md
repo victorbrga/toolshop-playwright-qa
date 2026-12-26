@@ -18,11 +18,11 @@ pessoa entenda **por que** o projeto é como é, sem depender da memória de que
 |---|---|---|
 | [0001](0001-typescript-strict.md) | TypeScript em modo `strict` | Aceito |
 | [0002](0002-playwright-test.md) | `@playwright/test` como framework | Aceito |
-| [0003](0003-toolshop-como-alvo.md) | Toolshop como aplicação alvo | Aceito |
-| [0004](0004-toolshop-em-docker.md) | Toolshop em Docker, local e no CI | Aceito |
+| [0003](0003-toolshop-as-target.md) | Toolshop como aplicação alvo | Aceito |
+| [0004](0004-toolshop-in-docker.md) | Toolshop em Docker, local e no CI | Aceito |
 | [0005](0005-node-26-lts.md) | Node.js 26 (LTS ativo) | Aceito |
 | [0006](0006-eslint-prettier.md) | ESLint com `eslint-plugin-playwright` e Prettier | Aceito |
-| [0007](0007-relatorios.md) | Relatório HTML nativo, Allure depois | Proposto |
+| [0007](0007-reporting.md) | Relatório HTML nativo, Allure depois | Proposto |
 | [0008](0008-github-actions.md) | GitHub Actions como CI/CD | Aceito |
 | [0009](0009-playwright-mcp.md) | Playwright MCP em desenvolvimento | Proposto |
 | [0010](0010-test-agents.md) | Test Agents do Playwright | Proposto |
