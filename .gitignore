@@ -1,15 +1,21 @@
-
-# Playwright
+# Dependências
 node_modules/
+
+# Artefatos do Playwright
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Artefatos do Allure
+/allure-results/
+/allure-report/
+
+# Variáveis de ambiente (o modelo versionado é o .env.example)
 .env
-logs/
-/debug
-allure-results
-tests-examples
-example.*
+.env.*
+!.env.example
+
+# Logs
 *.log

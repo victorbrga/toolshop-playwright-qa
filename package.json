@@ -1,8 +1,8 @@
 {
-  "name": "playwright-ai-automation-framework",
+  "name": "toolshop-playwright-qa",
   "version": "1.0.0",
-  "description": "An enterprise-grade test automation framework built with Playwright and TypeScript, integrating Web E2E testing, API testing, CI/CD, Allure reporting, and AI-powered workflows through MCP.",
-  "main": "index.js",
+  "private": true,
+  "description": "Automação de testes de UI e API do Toolshop com Playwright e TypeScript, rodando em Docker e GitHub Actions.",
   "scripts": {},
   "keywords": [],
   "author": "",
