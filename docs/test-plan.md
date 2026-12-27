@@ -57,7 +57,8 @@ produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03
 | **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 26 | 10 | 1 | 37 |
 | **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 5 | 17 | 3 | 25 |
 
-A Entrega 1 bloqueia o merge desde o início. A Entrega 2 é incorporada à medida que a suíte se mantém estável.
+**Só a Entrega 1 roda na esteira** (`npm run test:ci`) e bloqueia o merge: ela cobre os riscos mais altos e mantém a
+resposta rápida em cada pull request. Os testes da Entrega 2 levam a tag `@extended` e rodam localmente, com `npm test`.
 
 ### 4.3 Técnicas de design
 
