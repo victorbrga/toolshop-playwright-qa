@@ -27,20 +27,7 @@ segurança, concorrência e acessibilidade) está nas [sessões exploratórias](
 | Cadastro | Leitura do formulário, sem enviar | 12 campos, endereço preenchido pelo CEP, 4 regras de senha |
 | Admin | Dashboard e menu | 9 áreas; o pedido feito como customer aparece com status `AWAITING_FULFILLMENT` |
 
-## 2. Fluxos priorizados por risco
-
-Critério: **risco = probabilidade de falha × impacto no negócio**.
-
-| # | Fluxo | Probabilidade | Impacto | Decisão |
-|---|---|---|---|---|
-| 1 | Compra completa | Alta: 6 integrações (carrinho, login, CEP, pagamento, fatura) | Muito alto: é a receita da loja | **UI crítica** |
-| 2 | Login (sucesso e falha) | Média | Alto: porta de entrada do checkout e da área do cliente | **UI crítica** |
-| 3 | Contato | Baixa | Médio: canal de suporte | **UI crítica** (cobre validação de formulário) |
-| 4 | Cadastro | Média: regras de senha e CEP | Alto: aquisição de clientes | Regras via **API**; UI fora do escopo inicial |
-| 5 | Busca e filtros | Média | Alto: descoberta de produtos | Busca coberta dentro da compra; filtros via **API** |
-| – | Admin | Baixa | Alto: permissões e dados | Permissões via **API** |
-
-## 3. Locators
+## 2. Locators
 
 ### Estáveis (por papel e nome acessível)
 | Elemento | Locator |
@@ -65,7 +52,7 @@ Critério: **risco = probabilidade de falha × impacto no negócio**.
 
 O Toolshop também tem atributos `data-test` em quase todos os elementos. Eles são o plano B, conforme a prioridade de locators do projeto.
 
-## 4. Riscos para a automação
+## 3. Riscos para a automação
 
 | Risco | Impacto no teste | Mitigação |
 |---|---|---|
@@ -74,7 +61,7 @@ O Toolshop também tem atributos `data-test` em quase todos os elementos. Eles s
 | Tentativas de login inválidas podem bloquear a conta | Um teste negativo quebraria outros testes que usam o mesmo usuário | Usar um usuário dedicado aos testes negativos |
 | A SPA (Angular) carrega em etapas | Interagir antes da página pronta | Asserções web-first; nada de espera fixa |
 
-## 5. Achados
+## 4. Achados
 
 Os defeitos confirmados nas sessões exploratórias estão consolidados, com severidade, em
 [exploratory/README.md](exploratory/README.md#defeitos-encontrados) (BUG-01 a BUG-20). Observações desta
@@ -87,7 +74,7 @@ primeira passada que não viraram defeito:
 | 3 | A consulta de CEP retorna um endereço que não corresponde ao CEP informado (1011AB → "Groningen") | Dados fictícios do ambiente de demonstração |
 | 4 | Os dados do site público são recriados periodicamente: IDs de produto e números de fatura mudam | Reforça: nunca fixar IDs nos testes |
 
-## 6. API usada pela UI
+## 5. API usada pela UI
 
 Requisições observadas durante a compra. Elas são a base dos testes de API e híbridos.
 

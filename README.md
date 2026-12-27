@@ -4,8 +4,8 @@ Automação de testes de UI e API do [Toolshop](https://github.com/testsmith-io/
 (Practice Software Testing) com Playwright e TypeScript, rodando contra a aplicação
 em Docker e validada no GitHub Actions.
 
-> **Status:** em construção. A fundação do repositório está pronta; os testes
-> chegam nas próximas etapas (veja o [roadmap](#roadmap)).
+> **Status:** em construção. Os testes de login (UI e API) estão prontos; contato e compra
+> são os próximos fluxos (veja o [roadmap](#roadmap)).
 
 ## Objetivo
 
@@ -49,10 +49,16 @@ docker exec -it pst-laravel-api-1 php artisan migrate:fresh --seed
 ```bash
 npm ci
 cp .env.example .env
-npx playwright install
+npx playwright install chromium
+npm test
 ```
 
-Os scripts de teste (`npm test`, `npm run test:ui`, `npm run test:api`) entram na Etapa 2.
+| Comando | O que faz |
+|---|---|
+| `npm run test:ui` | Só os testes de interface |
+| `npm run test:api` | Só os testes de API, sem navegador |
+| `npm run report` | Abre o último relatório HTML |
+| `npm run lint` e `npm run typecheck` | Verificações de código, sem rodar os testes |
 
 ## Estrutura
 
@@ -61,7 +67,7 @@ tests/
   ui/        testes de interface (fluxos críticos)
   api/       testes de API (contrato, status e erros)
 pages/       Page Objects: ações e estados das telas, sem asserções
-fixtures/    fixtures customizadas do Playwright (usuário, página autenticada)
+fixtures/    dados e configuração dos testes (cliente de teste, variáveis de ambiente)
 docs/
   test-plan.md    o que é testado, em qual camada e por quê
   exploration.md  exploração da aplicação: riscos, locators e mapa da API
@@ -84,8 +90,8 @@ Veja o [índice de decisões](docs/decisions/README.md).
 ## Roadmap
 
 - [x] Etapa 0: fundação do repositório
-- [ ] Etapa 1: exploração do Toolshop e escolha dos fluxos críticos
-- [ ] Etapa 2: configuração do Playwright, lint e typecheck
+- [x] Etapa 1: exploração do Toolshop e escolha dos fluxos críticos
+- [x] Etapa 2: configuração do Playwright, lint e typecheck
 - [ ] Etapa 3: primeiros testes de UI
 - [ ] Etapa 4: Page Objects, fixtures e factories de dados
 - [ ] Etapa 5: testes de API e testes híbridos
