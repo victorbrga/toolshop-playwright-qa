@@ -1,23 +1,23 @@
 # ADR 0011: Applitools para testes visuais
 
-- Status: Proposto (avaliação opcional na Etapa 8b)
+- Status: Descartado
 - Data: 2026-12-26
 
 ## Contexto
-Algumas telas (home e checkout) têm alto risco visual. A comparação de
-screenshots pixel a pixel acusa diferenças irrelevantes (fontes, animações,
-anti-aliasing) e gera falsos positivos.
+Algumas telas (home e checkout) têm risco visual. A comparação de screenshots
+pixel a pixel acusa diferenças irrelevantes (fontes, animações, anti-aliasing),
+e o Applitools usa IA para ignorar esse ruído.
 
 ## Decisão
-Usar o SDK oficial do Applitools para Playwright em uma ou duas telas críticas,
-com a chave em variável de ambiente e GitHub Secrets.
+Não usar o Applitools. Os maiores riscos encontrados na exploração estão nas
+regras de negócio (estoque, pedido duplicado, cobrança), e não na aparência.
 
 ## Alternativas consideradas
-- `toHaveScreenshot()` nativo do Playwright: gratuito, mas sensível a ruído e
-  dependente do sistema operacional que gerou a baseline.
+- Applitools em uma ou duas telas: conta externa, chave e limites de plano para
+  manter uma cobertura muito pequena.
+- `toHaveScreenshot()` nativo do Playwright: gratuito e suficiente se o risco
+  visual crescer, com a baseline gerada no mesmo ambiente da esteira.
 
 ## Consequências
-- Comparação visual que ignora ruído e destaca mudanças relevantes.
-- Depende de conta externa e dos limites do plano gratuito; por isso não é
-  requisito obrigatório da esteira.
-- Sem a chave configurada, o teste visual é pulado, nunca quebra a esteira.
+- Menos uma dependência externa e uma chave para proteger.
+- Mudanças apenas visuais não são detectadas pela suíte.

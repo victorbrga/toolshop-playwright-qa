@@ -17,6 +17,7 @@ mesmo para o que ainda não virou teste automatizado.
 | [03](2026-12-26-03-checkout.md) | 2026-12-26 | Checkout com carrinho inválido, pagamento inválido e autorização | 3 |
 | [04](2026-12-26-04-login.md) | 2026-12-26 | Login com entradas inválidas, só teclado e mobile | 2 |
 | [05](2026-12-26-05-contact.md) | 2026-12-26 | Contato com entradas extremas, unicode e anexos inválidos | 2 |
+| [06](2026-12-26-06-local-environment.md) | 2026-12-26 | Pedidos, autorização e regras no ambiente local, com ações que gravam dados | 9 |
 
 ## Defeitos encontrados
 
@@ -35,13 +36,17 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-09 | Cliente logado que abre `/admin/*` vê o formulário de login, com o próprio nome no menu (deveria ver "acesso negado") | Baixa | 03 |
 | BUG-10 | Botões sem nome acessível ("mostrar senha", remover item do carrinho) | Média (acessibilidade) | 04 |
 | BUG-11 | Mensagens de erro sem `role="alert"` no login e no cartão (no contato, têm) | Baixa (acessibilidade) | 04 |
+| BUG-12 | A API cria pedido com o **carrinho vazio**: fatura de total 0, sem itens | Alta | 06 |
+| BUG-13 | O mesmo carrinho pode ser comprado mais de uma vez; compras simultâneas geram duas faturas com o **mesmo número** | Crítica | 06 |
+| BUG-14 | Pedido com carrinho inexistente responde 404, mas deixa uma fatura gravada | Alta | 06 |
+| BUG-15 | Clique duplo em "Send" no contato envia a mensagem duas vezes | Média | 06 |
+| BUG-16 | O mínimo de 50 caracteres do contato existe só na tela; a API aceita 3 | Baixa | 06 |
+| BUG-17 | `GET /users` responde 403 para cliente, código ausente no Swagger | Baixa | 06 |
+| BUG-18 | Criar e alterar produtos, **inclusive o preço**, e criar marcas e categorias não exige login | Crítica | 06 |
+| BUG-19 | Um cliente consegue responder à mensagem de contato de outro | Alta | 06 |
+| BUG-20 | A API aceita no carrinho uma quantidade maior que o estoque | Alta | 06 |
 
-## Fora do site público (por ética)
+## Testes restritos ao ambiente local
 
-Testes que gravam conteúdo malicioso ou acessam dados de outras pessoas **não** foram feitos no ambiente
-compartilhado. Eles ficam para o Toolshop local em Docker:
-- XSS armazenado (no contato, um payload ficaria salvo e seria exibido para outras pessoas)
-- Injeção em campos de texto
-- IDOR (acessar a fatura de outro usuário pelo ID)
-- Bloqueio de conta após tentativas de login inválidas
-- Reuso de token depois do logout
+Testes que gravam conteúdo malicioso, bloqueiam contas ou tentam acessar dados de outras pessoas foram feitos somente no
+Toolshop local em Docker ([sessão 06](2026-12-26-06-local-environment.md)), porque o site público é compartilhado.

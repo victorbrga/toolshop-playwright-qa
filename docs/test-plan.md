@@ -1,293 +1,224 @@
 # Plano de testes
 
-Este plano define **o que** é testado no Toolshop, **em qual camada**, **com qual técnica** e **qual prova**
-(oráculo) mostra que o comportamento está correto. Os cenários vieram da [exploração inicial](exploration.md)
-e das [sessões exploratórias](exploratory/README.md), e foram priorizados por risco.
+Este plano define o que é testado no Toolshop, em qual camada, com qual prioridade e qual resultado prova que o
+comportamento está correto. Os cenários nasceram da [exploração](exploration.md) e das
+[sessões exploratórias](exploratory/README.md).
 
 ## 1. Objetivo
 
-Garantir, a cada mudança, que a loja continua **vendendo corretamente** (sem vender o que não tem e sem pedidos
-pela metade), que o **acesso** às contas e aos dados é seguro e que o **suporte** recebe as mensagens.
+Dar confiança para mudar a loja sem quebrar o que sustenta o negócio: **vender e cobrar certo**, **proteger contas e
+dados** e **receber o contato do cliente**.
 
-## 2. Escopo
+## 2. Riscos do produto
 
-**Fluxos críticos:** compra completa, login e sessão, contato.
-**Apoio via API:** autorização da área admin e regras de cadastro.
+A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 
-As exclusões estão na seção 9, sempre com o motivo.
+| Risco | Probabilidade | Impacto | Cenários principais |
+|---|---|---|---|
+| R1. Vender produto sem estoque ou acima do limite | Alta (defeitos encontrados) | Alto | CMP-02, CMP-03, CMP-07, CMP-08, CMP-25 |
+| R2. Cobrar um valor errado | Alta (defeitos encontrados) | Alto | CMP-01, CMP-19, ADM-06 |
+| R3. Criar pedido duplicado, vazio ou órfão | Alta (defeitos encontrados) | Alto | CMP-10, CMP-11, CMP-20, CMP-21, CMP-22 |
+| R4. Expor dados ou funções de outro usuário | Alta (defeitos encontrados) | Alto | CMP-15, LOG-08, LOG-09, ADM-01 a ADM-04, ADM-06, CTT-14, REG-04 |
+| R5. Impedir o cliente de entrar ou facilitar invasão | Média | Alto | LOG-01, LOG-02, LOG-03, LOG-10 |
+| R6. Perder mensagens de clientes sem avisar | Média | Médio | CTT-01, CTT-07, CTT-08 |
 
-## 3. Estratégia
+## 3. Escopo
 
-### 3.1 Pirâmide e camadas
-| Camada | O que cobre | Por quê |
-|---|---|---|
-| **API** (base) | Regras de negócio, limites, autorização, contratos e erros | Rápida, estável e precisa; permite testar o que a UI esconde |
-| **UI** (topo) | Caminho do usuário, feedback na tela, acessibilidade e mobile | Só o que precisa da tela |
-| **Híbrido** | A API prepara o estado e a UI valida, ou a UI age e a API confirma | Velocidade da API com a visão do usuário |
-
-**Regra de camadas:** toda regra protegida na UI também é testada na API. A exploração mostrou que a regra de
-estoque existe **só** na tela (BUG-01).
-
-### 3.2 Ambientes
-| Ambiente | Uso | Restrição |
-|---|---|---|
-| Toolshop local (Docker) | Toda a suíte automatizada e os testes de segurança | Banco recriado a cada execução |
-| Site público | Só exploração manual | Nada que grave conteúdo malicioso ou acesse dados de outras pessoas |
-
-### 3.3 Priorização
-**Risco = probabilidade × impacto.**
-- **P1:** perda de dinheiro, venda indevida, acesso indevido ou dados corrompidos.
-- **P2:** feedback ruim, acessibilidade ou impacto limitado.
-
-### 3.4 Técnicas de design
-| Técnica | Onde é aplicada |
-|---|---|
-| Partição de equivalência (EP) | Credenciais, papéis de usuário, formatos de entrada |
-| Análise de valor limite (BVA) | Quantidade 0/1/99/100, busca 2/3/40/41 caracteres, mensagem 49/50, senha 7/8 |
-| Tabela de decisão | Adicionar ao carrinho: estoque × quantidade × total acumulado (seção 4.2) |
-| Transição de estado | Carrinho → pedido → carrinho vazio; deslogado ↔ logado; status do pedido |
-| Erro e recuperação | Falha no pagamento, sessão expirada no checkout, duplo clique |
-
-### 3.5 Oráculos
-Cada cenário P1 tem um oráculo explícito: a prova de que o **resultado de negócio** aconteceu, não só de que a
-tela mudou. Exemplo: "Thanks for your order!" sozinho é fraco; número da fatura + carrinho vazio + a fatura
-existindo na API com os itens e o total certos é forte.
-
-### 3.6 Prova contra bug proposital
-Antes de fechar uma etapa, cada teste P1 é executado contra uma **mutação manual** (por exemplo, a resposta da
-API alterada com `page.route`, ou a regra quebrada no ambiente local). O teste precisa falhar, e o resultado é
-documentado.
-
-### 3.7 Defeitos conhecidos
-Cenários marcados com `BUG-xx` expõem defeitos encontrados na exploração
-([lista](exploratory/README.md#defeitos-encontrados)). O **resultado esperado é o comportamento correto**, então
-esses testes falham enquanto o defeito existir.
-
----
-
-## 4. Fluxo crítico 1: compra completa
-
-**Risco:** é a receita da loja. Uma falha aqui vende o que não existe, cobra errado ou perde pedidos.
-
-### 4.1 Cenários
-| ID | Cenário | Tipo | Técnica | Camada | Prior. | Oráculo |
-|---|---|---|---|---|---|---|
-| CMP-01 | Cliente logado busca, adiciona ao carrinho e conclui a compra | Happy path | Transição de estado | UI + API | P1 | Fatura `INV-\d+` na tela, carrinho vazio no menu **e** `GET /invoices` com o item, a quantidade e o total certos |
-| CMP-02 | Produto sem estoque não pode ser adicionado pela tela | Negativo | EP | UI | P1 | "Out of stock" visível **e** "Add to cart" desabilitado |
-| CMP-03 | Produto sem estoque é recusado pela API do carrinho `BUG-01` | Negativo | EP | API | P1 | Status 422 **e** o item não aparece em `GET /carts/{id}` |
-| CMP-04 | Checkout com carrinho vazio não permite prosseguir | Negativo | Transição de estado | UI | P2 | Sem botão para avançar **e** nenhuma chamada a `/invoices` |
-| CMP-05 | Cartão inválido bloqueia o pagamento | Negativo | EP | UI + API | P1 | Mensagens específicas por campo e "Check payment" desabilitado; API 422 com erro por campo |
-| CMP-06 | Quantidade inválida (0, -1, 1.5, texto) é recusada | Negativo | EP | API | P1 | 422 com a mensagem da regra violada |
-| CMP-07 | Quantidade 1 e 99 aceitas; 100 recusada | Limite | BVA | API | P1 | 200 / 200 / 422 "must not be greater than 99" |
-| CMP-08 | Adições repetidas não ultrapassam 99 unidades `BUG-02` | Limite | BVA + tabela de decisão | API | P1 | Segunda adição recusada **ou** total limitado a 99 |
-| CMP-09 | Busca com 2/3 e 40/41 caracteres dá feedback ao usuário `BUG-07` | Limite | BVA | UI | P2 | 3 e 40 enviam; 2 e 41 exibem aviso (hoje são ignorados em silêncio) |
-| CMP-10 | Duplo clique em "Add to cart" não duplica carrinhos | Concorrência | Erro e recuperação | UI + API | P1 | Um único `POST /carts` **e** contador da tela = itens na API `BUG-03` |
-| CMP-11 | Falha no pagamento não cria pedido e preserva o carrinho | Erro e recuperação | Integridade | UI (`page.route`) | P1 | Erro visível, nenhuma chamada a `/invoices`, carrinho intacto |
-| CMP-12 | Sessão expirada no checkout pede novo login sem perder o carrinho *(local)* | Erro e recuperação | Transição de estado | UI | P2 | Tela de login, carrinho preservado, nenhum pedido criado |
-| CMP-13 | Duplo clique em "Confirm" não gera duas faturas *(local)* | Concorrência | Idempotência | UI + API | P1 | Exatamente uma fatura nova em `GET /invoices` |
-| CMP-14 | XSS refletido na busca é exibido como texto | Segurança | EP | UI | P2 | Texto literal na tela, nenhum elemento injetado, script não executado |
-| CMP-15 | Cliente não acessa a fatura de outro cliente (IDOR) *(local)* | Segurança | Autorização | API | P1 | 403 ou 404, sem nenhum dado da outra fatura no corpo |
-| CMP-16 | Total do carrinho na tela = soma de preço × quantidade da API | Consistência | Oráculo cruzado | Híbrido | P2 | Valores iguais, centavo a centavo |
-| CMP-17 | Produto inexistente: página "não encontrado" e API 404 `BUG-04` `BUG-05` | Estado vazio | EP | UI + API | P2 | Mensagem visível; `/products/{id}` e `/related` retornam 404 |
-| CMP-18 | Compra completa em viewport mobile | Responsividade | — | UI (mobile) | P2 | Mesmo oráculo do CMP-01 |
-
-### 4.2 Tabela de decisão: adicionar ao carrinho
-| Produto em estoque? | Quantidade entre 1 e 99? | Total no carrinho ≤ 99? | Resultado esperado | Cenário |
-|---|---|---|---|---|
-| Sim | Sim | Sim | Adiciona (200) | CMP-01, CMP-07 |
-| Sim | Sim | Não | Recusa (422) | CMP-08 |
-| Sim | Não | — | Recusa (422) | CMP-06, CMP-07 |
-| Não | — | — | Recusa (422) | CMP-03 |
-
-### 4.3 Transição de estado: carrinho e pedido
-`sem carrinho` → `carrinho com itens` → `pagamento validado` → `pedido criado (AWAITING_FULFILLMENT)` → `carrinho removido`.
-Transições proibidas: criar pedido com carrinho vazio (CMP-04) e criar pedido após falha no pagamento (CMP-11).
-
-### 4.4 Riscos não cobertos neste fluxo
-| Risco | Motivo |
-|---|---|
-| Métodos de pagamento além de "Cash on Delivery" e cartão na UI | Mesma tela e mesma regra; Bank Transfer, BNPL e Gift Card ficam para a API (P2) |
-| Duas abas no mesmo carrinho | Coberto em parte pelo CMP-10 (mesma causa: carrinho no `sessionStorage`); avaliar depois |
-| Cupons e frete | Não existem no Toolshop |
-
----
-
-## 5. Fluxo crítico 2: login e sessão
-
-**Risco:** é a porta de entrada. Uma falha bloqueia todos os clientes ou dá acesso indevido a contas.
-
-| ID | Cenário | Tipo | Técnica | Camada | Prior. | Oráculo |
-|---|---|---|---|---|---|---|
-| LOG-01 | Login válido leva à área da conta | Happy path | EP (válido) | UI | P1 | URL `/account`, heading "My account" **e** nome do usuário no menu |
-| LOG-02 | Senha inválida é recusada | Negativo | EP | UI + API | P1 | "Invalid email or password", nenhum token salvo; API 401 |
-| LOG-03 | E-mail inexistente recebe a **mesma** mensagem da senha inválida | Negativo / segurança | EP | API | P1 | Mesmo status e mesma mensagem do LOG-02 (não revela quais e-mails existem) |
-| LOG-04 | Campos vazios mostram erro e marcam os campos inválidos | Negativo | EP | UI | P2 | "Email is required", "Password is required" **e** `aria-invalid="true"` |
-| LOG-05 | E-mail em formato inválido é recusado antes do envio | Negativo | EP | UI | P2 | "Email format is invalid" e nenhuma chamada a `/users/login` |
-| LOG-06 | E-mail com espaços em volta é aceito | Limite | EP | UI | P2 | Login concluído (os espaços são removidos) |
-| LOG-07 | E-mail e senha muito longos (ex.: 256+ caracteres) são tratados sem erro 500 | Limite | BVA | API | P2 | 401 ou 422, nunca 500 |
-| LOG-08 | Rotas protegidas: sem token e com token inválido retornam 401 | Segurança | EP | API | P1 | 401 "Unauthorized" |
-| LOG-09 | Token antigo é rejeitado depois do logout *(local)* | Segurança | Transição de estado | API | P1 | 401 com o token usado antes do logout |
-| LOG-10 | Tentativas inválidas repetidas bloqueiam a conta *(local, usuário dedicado)* | Segurança | Transição de estado | API | P2 | Conta bloqueada após o limite de tentativas, sem afetar outros usuários |
-| LOG-11 | Injeção no campo de e-mail é tratada como texto *(local)* | Segurança | EP | API | P2 | 401 ou 422, nunca 500, sem login concedido |
-| LOG-12 | Logout encerra a sessão e o "voltar" não mostra dados | Transição de estado | — | UI | P2 | Token removido e tela de login exibida |
-| LOG-13 | Login só com teclado (Tab e Enter) | Acessibilidade | — | UI | P2 | Login concluído sem clique |
-| LOG-14 | Login em viewport mobile | Responsividade | — | UI (mobile) | P2 | Mesmo oráculo do LOG-01 |
-
-**Armadilha conhecida:** o nome do usuário demora a aparecer depois do login. Verificar o nome cedo demais
-deixa o teste flaky; a asserção web-first espera.
-
-**Riscos não cobertos:** login com Google (provedor externo, não controlável no ambiente de teste) e 2FA/TOTP
-(existe no sistema; fica fora do escopo inicial, mas é registrado como risco).
-
----
-
-## 6. Fluxo crítico 3: contato
-
-**Risco:** é o canal de suporte. Uma falha perde reclamações e pedidos de garantia, e um campo de texto livre é
-porta de entrada para conteúdo malicioso exibido a administradores.
-
-| ID | Cenário | Tipo | Técnica | Camada | Prior. | Oráculo |
-|---|---|---|---|---|---|---|
-| CTT-01 | Cliente logado envia mensagem | Happy path | — | UI + API | P1 | Alerta "Thanks for your message!", formulário some **e** a mensagem aparece em `GET /messages` do cliente |
-| CTT-02 | Visitante envia mensagem com nome e e-mail | Happy path | EP | UI | P2 | Alerta de sucesso e formulário some |
-| CTT-03 | Formulário vazio mostra os campos obrigatórios | Negativo | EP | UI | P2 | Alertas "Subject is required" e "Message is required" |
-| CTT-04 | E-mail inválido (visitante) é recusado | Negativo | EP | UI | P2 | Alerta "Email format is invalid" e nada enviado |
-| CTT-05 | Anexo com extensão diferente de `.txt` é recusado | Negativo | EP | UI | P2 | Alerta "File should have a txt extension." |
-| CTT-06 | Anexo `.txt` com conteúdo é recusado | Negativo | EP | UI | P2 | Alerta "File should be empty." |
-| CTT-07 | Mensagem só com espaços mostra erro `BUG-06` | Negativo | EP | UI | P2 | Alerta de erro visível (hoje é rejeitada em silêncio) |
-| CTT-08 | Mensagem com 49 caracteres é recusada; com 50, aceita | Limite | BVA | UI + API | P1 | Alerta de mínimo com 49; sucesso com 50 |
-| CTT-09 | Mensagem muito longa é tratada | Limite | BVA | API | P2 | 422 com mensagem clara acima do máximo, nunca 500 |
-| CTT-10 | Unicode e emoji no nome são aceitos e preservados | Limite | EP | Híbrido | P2 | O nome salvo (visto pelo admin na API) é idêntico ao enviado |
-| CTT-11 | Mensagem com HTML é exibida como texto na área admin (XSS armazenado) *(local)* | Segurança | EP | Híbrido | P1 | Texto literal na tela do admin, nenhum elemento injetado |
-| CTT-12 | Duplo clique em "Send" envia uma única mensagem *(local)* | Concorrência | Idempotência | UI + API | P2 | Exatamente uma mensagem nova na API |
-
-**Riscos não cobertos:** envio de e-mail de confirmação ao cliente (depende do servidor de e-mail; avaliar com
-o MailCatcher do ambiente local).
-
----
-
-## 7. Apoio via API: autorização e cadastro
-
-| ID | Cenário | Tipo | Técnica | Prior. | Oráculo |
-|---|---|---|---|---|---|
-| ADM-01 | Rota de admin sem token | Segurança | EP (papéis) | P1 | 401 |
-| ADM-02 | Rota de admin com token de cliente | Segurança | EP (papéis) | P1 | 403 |
-| ADM-03 | Rota de admin com token de admin | Happy path | EP (papéis) | P1 | 200 com a lista esperada |
-| ADM-04 | Listagens do cliente (faturas, mensagens) trazem só os dados dele | Segurança | Autorização | P1 | Todos os registros com o `user_id` do cliente |
-| ADM-05 | Status do pedido só muda por transições válidas | Regra | Transição de estado | P2 | Transição inválida recusada (ex.: pular direto para entregue) |
-| REG-01 | Senha fora das regras é recusada (7 vs 8 caracteres; sem maiúscula, número ou símbolo) | Limite / negativo | BVA + EP | P1 | 422 com a regra violada, uma regra por cenário |
-| REG-02 | E-mail já cadastrado é recusado | Negativo | EP | P1 | 422 |
-| REG-03 | Campos obrigatórios ausentes | Negativo | EP | P2 | 422 com erro por campo |
-| HYB-01 | Produto criado via API (admin) aparece na busca da loja | Consistência | Híbrido | P1 | O produto aparece com o mesmo nome e preço da API |
-
-## 8. Requisitos transversais
-
-| Tema | Como é coberto |
-|---|---|
-| Acessibilidade | Navegação por teclado no login (LOG-13); campos inválidos com `aria-invalid`; locators por papel, que falham se o nome acessível sumir. Os botões sem nome (BUG-10) e os erros sem `role="alert"` (BUG-11) ficam registrados como defeitos |
-| Responsividade | Um project mobile do Playwright roda CMP-18 e LOG-14 |
-| Mensagens de erro | Verificar que erros da API não expõem stack trace, caminhos de arquivo ou dados de outros usuários (confirmado na exploração: mensagens curtas) |
-| Estados vazios | Busca sem resultados ("There are no products found."), produto inexistente (CMP-17) |
-
-## 9. Exclusões justificadas
+**Fluxos críticos:** compra, login e sessão, contato.
+**Apoio, pela API:** autorização da área administrativa e regras de cadastro.
 
 | Fora do escopo | Motivo |
 |---|---|
-| Performance e carga | Outra ferramenta e outro objetivo; o projeto foca em funcionalidade |
-| Firefox e WebKit | Entram depois que a suíte estiver estável no Chromium |
-| Testes visuais | Avaliados na Etapa 8 (Applitools) |
-| Login com Google e 2FA | Provedor externo e TOTP exigem infraestrutura própria; risco registrado |
-| Cadastro pela UI | As regras são testadas pela API (REG-01 a REG-03), que é mais barata |
-| Filtros, ordenação, favoritos, comparação, idioma e chat | Risco baixo para o negócio frente ao custo |
-| Recuperação de senha | Depende de e-mail; avaliar com o MailCatcher local |
+| Performance e carga | Pedem outra ferramenta e um ambiente dimensionado |
+| Firefox e WebKit | O risco está nas regras de negócio, não na renderização; o Chromium cobre os fluxos |
+| Login com Google e 2FA | Dependem de provedor externo ou de infraestrutura própria |
+| Cadastro pela tela | As regras são verificadas pela API, com menor custo |
+| Filtros, ordenação, favoritos, idioma e chat | Baixo impacto na receita e na segurança |
+| Ordem das mudanças de status do pedido | A API aceita qualquer troca entre status válidos e não há regra documentada para usar como referência |
+| XSS na busca e injeção no login | A proteção é do Angular e do Laravel; o esforço vai para as regras da própria loja |
 
-## 10. Especificação em Gherkin (cenários P1 de UI)
+## 4. Estratégia
 
-As mesmas frases aparecem nos testes como `test.step`, para o relatório mostrar o passo exato de uma falha.
+### 4.1 Camadas
 
-```gherkin
-Funcionalidade: Compra completa
+| Camada | O que verifica |
+|---|---|
+| **API** | Regras de negócio, limites, autorização e erros |
+| **UI** | Jornada do cliente, mensagens na tela, teclado e mobile |
+| **Híbrido** | Consistência: a API prepara o estado e a tela mostra, ou o contrário |
 
-  Cenário: CMP-01 Cliente logado conclui uma compra
-    Dado que estou logado como cliente
-    E busco por "pliers"
-    Quando adiciono "Combination Pliers" ao carrinho
-    E concluo o checkout com endereço válido e pagamento "Cash on Delivery"
-    Então vejo a confirmação com um número de fatura
-    E o carrinho fica vazio
-    E a fatura existe na API com o item, a quantidade e o total corretos
+Cada regra é testada na camada mais baixa que consegue prová-la. A tela entra quando o risco está nela: o bloqueio de
+produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03), então os dois são testados.
 
-  Cenário: CMP-10 Duplo clique em "Add to cart"
-    Dado que estou na página de um produto em estoque
-    Quando clico duas vezes rapidamente em "Add to cart"
-    Então apenas um carrinho é criado
-    E o contador da tela mostra a mesma quantidade que a API
+### 4.2 Entregas
 
-  Cenário: CMP-11 Falha no pagamento
-    Dado que estou no passo de pagamento com um item no carrinho
-    E o serviço de pagamento está indisponível
-    Quando tento pagar
-    Então vejo uma mensagem de erro
-    E nenhum pedido é criado
-    E o carrinho continua com o item
-```
+| Entrega | Conteúdo | API | UI | Híbrido | Total |
+|---|---|---|---|---|---|
+| **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 26 | 10 | 1 | 37 |
+| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 5 | 17 | 3 | 25 |
 
-```gherkin
-Funcionalidade: Login
+A Entrega 1 bloqueia o merge desde o início. A Entrega 2 é incorporada à medida que a suíte se mantém estável.
 
-  Cenário: LOG-01 Login com credenciais válidas
-    Dado que estou na página de login
-    Quando entro com o e-mail e a senha de um cliente
-    Então acesso a área "My account"
-    E vejo meu nome no menu
+### 4.3 Técnicas de design
 
-  Cenário: LOG-02 Login com senha inválida
-    Dado que estou na página de login
-    Quando entro com o e-mail de um cliente e uma senha inválida
-    Então vejo a mensagem "Invalid email or password"
-    E continuo deslogado
-```
+| Técnica | Aplicação |
+|---|---|
+| Partição de equivalência (EP) | Credenciais, papéis de usuário, formatos de entrada |
+| Análise de valor limite (BVA) | Quantidade 0/1/99/100, mensagem 49/50 e 250/251, senha 7/8, 3ª e 4ª tentativa de login |
+| Tabela de decisão | Entrada de itens no carrinho e desconto (seção 5) |
+| Transição de estado | Carrinho → pedido, logado ↔ deslogado, conta ativa → bloqueada |
+| Erro e recuperação | Falha no pagamento, sessão expirada, clique duplo |
 
-```gherkin
-Funcionalidade: Contato
+### 4.4 Oráculos
 
-  Cenário: CTT-01 Cliente envia mensagem
-    Dado que estou logado como cliente
-    E estou na página de contato
-    Quando escolho um assunto, escrevo uma mensagem com 50 caracteres ou mais e envio
-    Então vejo "Thanks for your message! We will contact you shortly."
-    E a mensagem aparece na minha lista de mensagens
+Todo cenário P1 comprova o **resultado de negócio**, e não só a mudança da tela. Na compra, a mensagem "Thanks for your
+order!" não basta: a fatura precisa existir na API com o item, a quantidade e o total certos. Em cenários negativos, o
+teste confirma também que **nada foi gravado**.
 
-  Cenário: CTT-08 Limite mínimo da mensagem
-    Dado que estou na página de contato
-    Quando envio uma mensagem com 49 caracteres
-    Então vejo "Message must be minimal 50 characters"
-```
+## 5. Compra
 
-## 11. Dados de teste
+| ID | Cenário | Técnica | Camada | Prior. | Entrega | Resultado esperado |
+|---|---|---|---|---|---|---|
+| CMP-01 | Cliente logado conclui uma compra | Transição de estado | UI | P1 | 1 | Número da fatura na tela, carrinho vazio e fatura na API com item, quantidade e total corretos |
+| CMP-02 | Tela impede adicionar produto sem estoque | EP | UI | P1 | 1 | "Out of stock" visível e "Add to cart" desabilitado |
+| CMP-03 | API recusa produto sem estoque `BUG-01` | Tabela de decisão | API | P1 | 1 | 422 e item ausente no carrinho |
+| CMP-04 | Tela não avança com carrinho vazio | Transição de estado | UI | P2 | 2 | Sem opção de avançar e nenhuma chamada a `/invoices` |
+| CMP-05 | Dados de cartão inválidos são recusados | EP | API | P1 | 1 | 422 com um erro para cada campo inválido |
+| CMP-06 | Quantidade negativa ou decimal é recusada | EP | API | P1 | 1 | 422 e carrinho inalterado |
+| CMP-07 | Limites de quantidade: 0, 1, 99 e 100 | BVA | API | P1 | 1 | 1 e 99 aceitas; 0 e 100 recusadas com 422 |
+| CMP-08 | Adições repetidas respeitam o limite de 99 `BUG-02` | BVA | API | P1 | 1 | Após 60 + 60, a segunda adição é recusada e o item continua com 60 |
+| CMP-09 | Busca com 2, 3, 40 e 41 caracteres orienta o usuário `BUG-07` | BVA | UI | P2 | 2 | 3 e 40 pesquisam; 2 e 41 exibem um aviso |
+| CMP-10 | Clique duplo em "Add to cart" cria um só carrinho `BUG-03` | Erro e recuperação | UI | P1 | 1 | Um único `POST /carts` e contador da tela igual à quantidade na API |
+| CMP-11 | Falha no pagamento não gera pedido | Erro e recuperação | UI | P1 | 1 | Erro visível, nenhuma chamada a `/invoices` e carrinho preservado |
+| CMP-12 | Sessão expirada no checkout preserva o carrinho | Transição de estado | UI | P2 | 2 | Pede novo login, mantém os itens e não cria pedido |
+| CMP-13 | Clique duplo em "Confirm" gera uma só fatura | Erro e recuperação | UI | P2 | 2 | Exatamente uma fatura nova na API |
+| CMP-15 | Cliente não acessa a fatura de outro cliente | EP | API | P1 | 1 | 404 e nenhum dado da fatura na resposta |
+| CMP-16 | Total na tela é igual ao calculado com os preços da API | EP | Híbrido | P2 | 2 | Valores iguais, centavo a centavo |
+| CMP-17 | Produto inexistente mostra "não encontrado" `BUG-05` | EP | UI | P2 | 2 | Mensagem visível, sem página em branco |
+| CMP-18 | Compra completa em viewport mobile | Transição de estado | UI | P2 | 2 | Mesmo resultado do CMP-01 |
+| CMP-19 | Desconto de 15% ao combinar produto e aluguel | Tabela de decisão | API | P1 | 1 | Total da fatura = subtotal − 15%, arredondado em centavos |
+| CMP-20 | API recusa pedido com carrinho vazio `BUG-12` | Transição de estado | API | P1 | 1 | 422 e nenhuma fatura criada |
+| CMP-21 | Um carrinho gera um único pedido `BUG-13` | Transição de estado | API | P1 | 1 | Segunda compra recusada e uma única fatura criada |
+| CMP-22 | Carrinho inexistente não deixa fatura gravada `BUG-14` | Erro e recuperação | API | P1 | 1 | 404 e total de faturas inalterado |
+| CMP-23 | Apenas um "Thor Hammer" por carrinho | BVA | API | P2 | 2 | A segunda unidade é recusada com 400 |
+| CMP-24 | Relacionados de um produto inexistente `BUG-04` | EP | API | P2 | 2 | 404, sem detalhes internos na resposta |
+| CMP-25 | A quantidade não pode passar do estoque `BUG-20` | BVA | API | P1 | 1 | Estoque de 3: aceita 3 e recusa 4 com 422 |
 
-- **Usuários do seed** (customer e admin) para leitura e compra; credenciais em variáveis de ambiente.
-- **Dados únicos por teste** (factories) sempre que o teste cria algo; nenhum teste depende de outro.
-- **IDs nunca fixos:** os IDs mudam quando o banco é recriado; o teste busca ou cria o produto pela API.
-- **Usuário dedicado** para os testes de login inválido e de bloqueio de conta.
-- **Anexos criados em memória** (`setInputFiles` com buffer), sem arquivos no repositório.
-- Toda chamada de API envia `Accept: application/json` (sem ele, erros de validação viram redirect).
+**Decisão: entrada de itens no carrinho**
 
-## 12. Rastreabilidade
+| Em estoque? | Quantidade de 1 a 99? | Total do item ≤ 99? | Resultado | Cenário |
+|---|---|---|---|---|
+| Sim | Sim | Sim | Adiciona | CMP-07 |
+| Sim | Sim | Não | Recusa | CMP-08 |
+| Sim | Não | – | Recusa | CMP-06, CMP-07 |
+| Não | – | – | Recusa | CMP-03 |
 
-O ID do cenário faz parte do nome do teste, e os defeitos conhecidos aparecem como anotação:
+**Decisão: desconto do carrinho (CMP-19)**
+
+| Tem produto? | Tem aluguel? | Desconto |
+|---|---|---|
+| Sim | Não | Nenhum |
+| Não | Sim | Nenhum |
+| Sim | Sim | 15% |
+
+## 6. Login e sessão
+
+| ID | Cenário | Técnica | Camada | Prior. | Entrega | Resultado esperado |
+|---|---|---|---|---|---|---|
+| LOG-01 | Credenciais válidas levam à área da conta | EP | UI | P1 | 1 | Heading "My account" e nome do cliente no menu |
+| LOG-02 | Senha inválida é recusada | EP | UI | P1 | 1 | "Invalid email or password" e nenhum token salvo |
+| LOG-03 | A resposta não revela se o e-mail existe | EP | API | P1 | 1 | Mesmo status (401) e mesma mensagem para senha errada e e-mail inexistente |
+| LOG-04 | Campos vazios são sinalizados | EP | UI | P2 | 1 | Mensagem em cada campo e `aria-invalid="true"` |
+| LOG-05 | E-mail com formato inválido não é enviado | EP | UI | P2 | 2 | "Email format is invalid" e nenhuma chamada a `/users/login` |
+| LOG-06 | Espaços em volta do e-mail são ignorados | EP | UI | P2 | 2 | Login concluído |
+| LOG-07 | E-mail e senha com 300 caracteres não causam erro interno | BVA | API | P2 | 2 | 401 |
+| LOG-08 | Rotas protegidas exigem um token válido | EP | API | P1 | 1 | 401 sem token e com token inválido |
+| LOG-09 | O token deixa de valer após o logout | Transição de estado | API | P1 | 1 | 401 ao reutilizar o token |
+| LOG-10 | Três senhas erradas bloqueiam a conta | BVA | API | P1 | 1 | 401 até a 3ª tentativa; 423 a partir da 4ª, inclusive com a senha correta |
+| LOG-12 | Logout encerra a sessão na tela | Transição de estado | UI | P2 | 2 | "Voltar" no navegador não exibe dados da conta |
+| LOG-13 | Login usando apenas o teclado | EP | UI | P2 | 2 | Login concluído com Tab e Enter |
+| LOG-14 | Login em viewport mobile | EP | UI | P2 | 2 | Mesmo resultado do LOG-01 |
+
+## 7. Contato
+
+| ID | Cenário | Técnica | Camada | Prior. | Entrega | Resultado esperado |
+|---|---|---|---|---|---|---|
+| CTT-01 | Cliente logado envia uma mensagem | EP | UI | P1 | 1 | Confirmação na tela e mensagem na lista do cliente, pela API |
+| CTT-02 | Visitante envia uma mensagem | EP | UI | P2 | 2 | Confirmação na tela |
+| CTT-03 | Campos obrigatórios vazios são sinalizados | EP | UI | P2 | 2 | Um alerta para cada campo obrigatório |
+| CTT-04 | E-mail inválido do visitante é recusado | EP | UI | P2 | 2 | "Email format is invalid" e nada enviado |
+| CTT-05 | Anexo que não é `.txt` é recusado | EP | UI | P2 | 2 | "File should have a txt extension." |
+| CTT-06 | Anexo `.txt` com conteúdo é recusado | EP | UI | P2 | 2 | "File should be empty." |
+| CTT-07 | Mensagem só com espaços exibe erro `BUG-06` | EP | UI | P2 | 1 | Alerta visível para o usuário |
+| CTT-08 | Limite mínimo na tela: 49 e 50 caracteres | BVA | UI | P1 | 1 | 49 exibe o alerta de mínimo; 50 envia |
+| CTT-09 | Limite máximo na API: 250 e 251 caracteres | BVA | API | P1 | 1 | 250 aceita; 251 recusada com 422 |
+| CTT-10 | Acentos e emoji no nome são preservados | EP | Híbrido | P2 | 2 | Nome salvo idêntico ao digitado |
+| CTT-11 | HTML na mensagem aparece como texto para o administrador | EP | Híbrido | P2 | 2 | Texto literal, sem elemento injetado na página |
+| CTT-12 | Clique duplo em "Send" envia uma só mensagem `BUG-15` | Erro e recuperação | UI | P2 | 2 | Exatamente uma mensagem nova na API |
+| CTT-13 | A API aplica o mínimo de 50 caracteres `BUG-16` | BVA | API | P1 | 1 | 49 recusada com 422; 50 aceita |
+| CTT-14 | Cliente não responde à mensagem de outro cliente `BUG-19` | EP | API | P1 | 1 | 403 ou 404 e nenhuma resposta gravada |
+
+## 8. Autorização, cadastro e consistência
+
+| ID | Cenário | Técnica | Camada | Prior. | Entrega | Resultado esperado |
+|---|---|---|---|---|---|---|
+| ADM-01 | Lista de usuários sem token | EP | API | P1 | 1 | 401 |
+| ADM-02 | Lista de usuários com token de cliente | EP | API | P1 | 1 | 403 |
+| ADM-03 | Lista de usuários com token de administrador | EP | API | P1 | 1 | 200 com a lista |
+| ADM-04 | Cliente vê apenas as próprias faturas | EP | API | P1 | 1 | Todas as faturas com o `user_id` do cliente |
+| ADM-05 | Status de pedido desconhecido é recusado | EP | API | P2 | 2 | 422 e status anterior mantido |
+| ADM-06 | Só o administrador altera o catálogo e os preços `BUG-18` | EP | API | P1 | 1 | 401 sem token, 403 como cliente, e preço inalterado |
+| REG-01 | Regras de senha no cadastro | BVA e EP | API | P1 | 1 | 422 com a regra violada: 7 caracteres, sem maiúscula, sem número, sem símbolo; 8 caracteres válidos aceitos |
+| REG-02 | E-mail já cadastrado é recusado | EP | API | P1 | 1 | 409 |
+| REG-03 | Campos obrigatórios ausentes no cadastro | EP | API | P2 | 2 | 422 com um erro por campo |
+| REG-04 | Cadastro com `role: admin` não concede privilégio | EP | API | P1 | 1 | Usuário criado recebe 403 em `GET /users` |
+| HYB-01 | Produto criado pela API aparece na busca da loja | EP | Híbrido | P1 | 1 | Mesmo nome e mesmo preço na tela |
+
+## 9. Ambiente e dados
+
+- **Ambiente:** Toolshop local em Docker, na versão estável (`sprint5`). O site público foi usado só para exploração.
+- **Dados:** cada teste cria o que precisa pela API e não depende de outro. IDs nunca são fixos no código.
+- **Usuário próprio** para o bloqueio de conta, porque o bloqueio afetaria os outros testes.
+- **Credenciais** em variáveis de ambiente.
+
+## 10. Defeitos conhecidos
+
+Os cenários marcados com `BUG-xx` ([lista completa](exploratory/README.md#defeitos-encontrados)) descrevem o comportamento **correto**, então falham enquanto o
+defeito existir. A falha não é escondida nem invertida:
+
+- os testes recebem a tag `@known-defect` e rodam em uma execução separada, visível no relatório;
+- a suíte principal não os inclui, então um vermelho nela indica sempre uma regressão nova;
+- quando o defeito é corrigido, o teste passa, perde a tag e entra na suíte principal.
+
+## 11. Confiabilidade da suíte
+
+Um teste instável (flaky) passa e falha sem mudança no código, e tira a credibilidade de toda a suíte.
+
+| Prática | Como |
+|---|---|
+| **Prevenir** | Sem espera fixa, locators por papel e dados próprios, com regras de lint que barram os antipadrões |
+| **Detectar antes do merge** | Teste novo ou alterado roda repetido, com `--repeat-each` |
+| **Detectar na esteira** | O retry serve para gravar o trace; com `--fail-on-flaky-tests`, passar só na repetição reprova a execução |
+| **Acompanhar** | Histórico entre execuções no relatório Allure |
+| **Provar que o teste detecta falhas** | Mutação manual: uma regra é quebrada de propósito, e o teste P1 precisa falhar |
+
+## 12. Rastreabilidade e relatório
+
+O ID do cenário abre o nome do teste. As etapas usam `test.step` em linguagem de negócio, então o relatório mostra em
+que ponto da jornada houve a falha:
 
 ```ts
-test('CMP-03: API recusa produto sem estoque no carrinho', { annotation: { type: 'issue', description: 'BUG-01' } }, async ({ request }) => { /* ... */ });
+test('CMP-01: cliente logado conclui uma compra', async ({ page }) => {
+  await test.step('Dado um cliente logado com um produto no carrinho', async () => { /* ... */ });
+  await test.step('Quando conclui o checkout', async () => { /* ... */ });
+  await test.step('Então a fatura existe com o total correto', async () => { /* ... */ });
+});
 ```
-
-A matriz de cobertura (`docs/coverage.md`) liga cada cenário ao teste automatizado e é entregue ao fim da
-Etapa 3.
 
 ## 13. Critérios de saída
 
-- Todos os cenários P1 automatizados, ou com exclusão justificada.
-- Cada fluxo crítico com happy path, pelo menos 3 negativos e 2 limites.
-- Cada teste P1 validado contra mutação manual (o teste falha quando o comportamento quebra).
-- Suíte estável: 5 execuções seguidas sem falha intermitente.
-- Esteira verde no GitHub Actions, sem nenhuma ferramenta de IA no caminho crítico.
+- Todos os cenários da Entrega 1 automatizados.
+- Cada teste P1 da suíte principal comprovado por mutação manual.
+- Cinco execuções seguidas da suíte principal, sem falha e sem teste instável.
+- Suíte principal verde no GitHub Actions, com relatório publicado.
+- Defeitos conhecidos registrados com severidade e ligados ao cenário que os demonstra.

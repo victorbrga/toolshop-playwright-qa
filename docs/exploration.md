@@ -77,13 +77,13 @@ O Toolshop também tem atributos `data-test` em quase todos os elementos. Eles s
 ## 5. Achados
 
 Os defeitos confirmados nas sessões exploratórias estão consolidados, com severidade, em
-[exploratory/README.md](exploratory/README.md#defeitos-encontrados) (BUG-01 a BUG-11). Observações desta
+[exploratory/README.md](exploratory/README.md#defeitos-encontrados) (BUG-01 a BUG-20). Observações desta
 primeira passada que não viraram defeito:
 
 | # | Observação | Situação |
 |---|---|---|
 | 1 | `TypeError: Cannot read properties of null (reading 'cart_items')` no console ao abrir o checkout | Erro de front-end sem impacto visível; acompanhar |
-| 2 | O combobox "Subject" do contato exibe "Customer service", mas a validação diz que o campo é obrigatório | Comportamento inconsistente; ver sessão 05 |
+| 2 | O combobox "Subject" do contato exibe "Customer service", mas a validação diz que o campo é obrigatório | Comportamento esperado: a opção inicial é "Select a subject", e a escolha é obrigatória |
 | 3 | A consulta de CEP retorna um endereço que não corresponde ao CEP informado (1011AB → "Groningen") | Dados fictícios do ambiente de demonstração |
 | 4 | Os dados do site público são recriados periodicamente: IDs de produto e números de fatura mudam | Reforça: nunca fixar IDs nos testes |
 
