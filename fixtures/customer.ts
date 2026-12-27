@@ -18,3 +18,15 @@ export async function createCustomer(request: APIRequestContext): Promise<Creden
 
   return credentials;
 }
+
+/** Faz login pela API e devolve o token, para preparar testes que não são sobre o login. */
+export async function getToken(
+  request: APIRequestContext,
+  credentials: Credentials,
+): Promise<string> {
+  const response = await request.post(`${env.apiUrl}/users/login`, { data: credentials });
+  expect(response.status(), 'login do cliente de teste').toBe(200);
+
+  const { access_token } = await response.json();
+  return access_token;
+}
