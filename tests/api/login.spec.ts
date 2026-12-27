@@ -58,3 +58,16 @@ test('LOG-10: três senhas erradas bloqueiam a conta', async ({ request }) => {
   expect((await login(request, wrongCredentials)).status(), '4ª tentativa').toBe(423);
   expect((await login(request, customer)).status(), 'senha correta após o bloqueio').toBe(423);
 });
+
+test(
+  'LOG-07: e-mail e senha com 300 caracteres não causam erro interno',
+  { tag: '@extended' },
+  async ({ request }) => {
+    const response = await login(request, {
+      email: `${'a'.repeat(288)}@example.com`,
+      password: 'a'.repeat(300),
+    });
+
+    expect(response.status()).toBe(401);
+  },
+);

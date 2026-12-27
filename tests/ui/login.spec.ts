@@ -39,3 +39,31 @@ test('LOG-04: campos vazios são sinalizados', async ({ page }) => {
     'true',
   );
 });
+
+test(
+  'LOG-05: e-mail com formato inválido não é enviado',
+  { tag: '@extended' },
+  async ({ page }) => {
+    const loginRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('/users/login')) loginRequests.push(request.method());
+    });
+
+    await page.goto('/auth/login');
+    await page.getByLabel('Email address').fill('cliente-sem-arroba');
+    await page.getByRole('textbox', { name: 'Password' }).fill('Qualquer-senha-1!');
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page.getByText('Email format is invalid')).toBeVisible();
+    expect(loginRequests).toEqual([]);
+  },
+);
+
+test('LOG-06: espaços em volta do e-mail são ignorados', { tag: '@extended' }, async ({ page }) => {
+  await page.goto('/auth/login');
+  await page.getByLabel('Email address').fill(`  ${env.customer.email}  `);
+  await page.getByRole('textbox', { name: 'Password' }).fill(env.customer.password);
+  await page.getByRole('button', { name: 'Login' }).click();
+
+  await expect(page).toHaveURL(/\/account$/);
+});

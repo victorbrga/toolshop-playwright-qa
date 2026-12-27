@@ -5,6 +5,7 @@
   "description": "Automação de testes de UI e API do Toolshop com Playwright e TypeScript, rodando em Docker e GitHub Actions.",
   "scripts": {
     "test": "playwright test --grep-invert @known-defect",
+    "test:ci": "playwright test --grep-invert \"@known-defect|@extended\"",
     "test:ui": "npm test -- --project=chromium",
     "test:api": "npm test -- --project=api",
     "test:headed": "npm test -- --headed",
