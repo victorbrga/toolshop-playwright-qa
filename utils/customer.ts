@@ -13,19 +13,30 @@ const ADDRESS = {
   postal_code: '1011AB',
 };
 
+/** Dados válidos e únicos, no formato que o cadastro espera. */
+export function buildCustomerData() {
+  const id = randomUUID();
+  return {
+    first_name: 'Cliente',
+    last_name: 'Teste',
+    address: ADDRESS,
+    email: `cliente.${id}@example.com`,
+    // A API recusa senhas vazadas, então a senha também precisa ser única.
+    password: `Aa1!${id}`,
+  };
+}
+
 /** Cria um cliente novo pela API, para o teste não depender de contas compartilhadas. */
 export async function createCustomer(request: APIRequestContext): Promise<Credentials> {
-  const id = randomUUID();
-  // A API recusa senhas vazadas, então a senha também precisa ser única.
-  const credentials = { email: `cliente.${id}@example.com`, password: `Aa1!${id}` };
+  const data = buildCustomerData();
 
   const response = await request.post(`${env.apiUrl}/users/register`, {
     headers: { Accept: 'application/json' },
-    data: { first_name: 'Cliente', last_name: 'Teste', address: ADDRESS, ...credentials },
+    data,
   });
   expect(response.status(), 'cadastro do cliente de teste').toBe(201);
 
-  return credentials;
+  return { email: data.email, password: data.password };
 }
 
 /** Faz login pela API e devolve o token, para preparar testes que não são sobre o login. */
