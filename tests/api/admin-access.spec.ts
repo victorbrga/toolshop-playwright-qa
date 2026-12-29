@@ -81,3 +81,24 @@ for (const { user, isLoggedIn, status } of [
     },
   );
 }
+
+test(
+  'ADM-07: cliente não altera o status do pedido de outro cliente (BUG-27)',
+  { tag: '@known-defect' },
+  async ({ request, cartId, createProduct, customerToken }) => {
+    const product = await createProduct({ stock: 10 });
+    await addToCart(request, cartId, product.id, 1);
+    const { id } = await (await placeOrder(request, customerToken, cartId)).json();
+    const otherToken = await getToken(request, await createCustomer(request));
+
+    const update = await request.put(`/invoices/${id}/status`, {
+      headers: createAuthHeaders(otherToken),
+      data: { status: 'COMPLETED' },
+    });
+
+    expect.soft([403, 404]).toContain(update.status());
+    const headers = createAuthHeaders(customerToken);
+    const invoice = await (await request.get(`/invoices/${id}`, { headers })).json();
+    expect(invoice.status).toBe('AWAITING_FULFILLMENT');
+  },
+);
