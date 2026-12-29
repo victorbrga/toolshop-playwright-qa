@@ -9,6 +9,7 @@ import { createProduct, deleteProduct, type NewProduct, type Product } from '../
 type Fixtures = {
   customer: Credentials;
   customerToken: string;
+  adminToken: string;
   createProduct: (product: NewProduct) => Promise<Product>;
   cartId: string;
   loginPage: LoginPage;
@@ -25,8 +26,11 @@ export const test = base.extend<Fixtures>({
     await use(await getToken(request, customer));
   },
 
-  createProduct: async ({ request }, use) => {
-    const adminToken = await getToken(request, env.admin);
+  adminToken: async ({ request }, use) => {
+    await use(await getToken(request, env.admin));
+  },
+
+  createProduct: async ({ request, adminToken }, use) => {
     const productIds: string[] = [];
 
     await use(async (product) => {
