@@ -1,6 +1,7 @@
 import { test as base } from '@playwright/test';
 import { ContactPage } from '../pages/contact-page';
 import { LoginPage } from '../pages/login-page';
+import { ProductPage } from '../pages/product-page';
 import { createCustomer, getToken, type Credentials } from '../utils/customer';
 import { env } from '../utils/env';
 import { createCart, deleteCart } from '../utils/order';
@@ -15,6 +16,7 @@ type Fixtures = {
   loginPage: LoginPage;
   contactPage: ContactPage;
   customerContactPage: ContactPage;
+  productPage: ProductPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -71,6 +73,10 @@ export const test = base.extend<Fixtures>({
     // O formulário só reconhece o cliente depois desta saudação.
     await page.getByText('Hello Cliente Teste').waitFor();
     await use(contactPage);
+  },
+
+  productPage: async ({ page }, use) => {
+    await use(new ProductPage(page));
   },
 });
 
