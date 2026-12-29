@@ -22,4 +22,8 @@ export const env = {
     email: readRequired('TEST_CUSTOMER_EMAIL'),
     password: readRequired('TEST_CUSTOMER_PASSWORD'),
   },
+  admin: {
+    email: readRequired('TEST_ADMIN_EMAIL'),
+    password: readRequired('TEST_ADMIN_PASSWORD'),
+  },
 } as const;

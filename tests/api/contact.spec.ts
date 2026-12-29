@@ -1,10 +1,6 @@
 import type { APIRequestContext } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
-import { createCustomer, getToken } from '../../utils/customer';
-
-function createAuthHeaders(token: string) {
-  return { Authorization: `Bearer ${token}` };
-}
+import { createAuthHeaders, createCustomer, getToken } from '../../utils/customer';
 
 function sendMessage(
   request: APIRequestContext,

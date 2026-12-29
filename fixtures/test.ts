@@ -2,10 +2,15 @@ import { test as base } from '@playwright/test';
 import { ContactPage } from '../pages/contact-page';
 import { LoginPage } from '../pages/login-page';
 import { createCustomer, getToken, type Credentials } from '../utils/customer';
+import { env } from '../utils/env';
+import { createCart, deleteCart } from '../utils/order';
+import { createProduct, deleteProduct, type NewProduct, type Product } from '../utils/product';
 
 type Fixtures = {
   customer: Credentials;
   customerToken: string;
+  createProduct: (product: NewProduct) => Promise<Product>;
+  cartId: string;
   loginPage: LoginPage;
   contactPage: ContactPage;
   customerContactPage: ContactPage;
@@ -18,6 +23,28 @@ export const test = base.extend<Fixtures>({
 
   customerToken: async ({ request, customer }, use) => {
     await use(await getToken(request, customer));
+  },
+
+  createProduct: async ({ request }, use) => {
+    const adminToken = await getToken(request, env.admin);
+    const productIds: string[] = [];
+
+    await use(async (product) => {
+      const created = await createProduct(request, adminToken, product);
+      productIds.push(created.id);
+      return created;
+    });
+
+    for (const id of productIds) await deleteProduct(request, adminToken, id);
+  },
+
+  cartId: async ({ request, createProduct }, use) => {
+    // Só pela ordem da limpeza, que é inversa: a API não apaga produto que está em um carrinho.
+    void createProduct;
+
+    const cartId = await createCart(request);
+    await use(cartId);
+    await deleteCart(request, cartId);
   },
 
   loginPage: async ({ page }, use) => {

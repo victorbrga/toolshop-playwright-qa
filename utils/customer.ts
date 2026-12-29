@@ -25,8 +25,12 @@ export async function getToken(
   credentials: Credentials,
 ): Promise<string> {
   const response = await request.post(`${env.apiUrl}/users/login`, { data: credentials });
-  expect(response.status(), 'login do cliente de teste').toBe(200);
+  expect(response.status(), `login de ${credentials.email}`).toBe(200);
 
   const { access_token } = await response.json();
   return access_token;
+}
+
+export function createAuthHeaders(token: string) {
+  return { Authorization: `Bearer ${token}` };
 }
