@@ -45,6 +45,8 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-18 | Criar e alterar produtos, **inclusive o preço**, e criar marcas e categorias não exige login | Crítica | 06 |
 | BUG-19 | Um cliente consegue responder à mensagem de contato de outro | Alta | 06 |
 | BUG-20 | A API aceita no carrinho uma quantidade maior que o estoque | Alta | 06 |
+| BUG-21 | A API cria pedido com **cartão inválido** (número incompleto, vencido, CVV de 1 dígito); a validação só existe em `/payment/check` | Alta | Automação do CMP-05 |
+| BUG-22 | A consulta da fatura devolve o número completo do cartão e o CVV | Alta | Automação do CMP-05 |
 
 ## Testes restritos ao ambiente local
 

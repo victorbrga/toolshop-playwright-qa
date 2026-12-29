@@ -121,3 +121,25 @@ test(
     expect(await countInvoices(request, customerToken)).toBe(0);
   },
 );
+
+test(
+  'CMP-26: API recusa pedido com cartão inválido (BUG-21)',
+  { tag: '@known-defect' },
+  async ({ request, cartId, createProduct, customerToken }) => {
+    const product = await createProduct({ stock: 10 });
+    expect((await addToCart(request, cartId, product.id, 1)).status()).toBe(200);
+
+    const order = await placeOrder(request, customerToken, cartId, {
+      payment_method: 'credit-card',
+      payment_details: {
+        credit_card_number: '1234',
+        expiration_date: '01/2020',
+        cvv: '1',
+        card_holder_name: 'Ana 123',
+      },
+    });
+
+    expect.soft(order.status()).toBe(422);
+    expect(await countInvoices(request, customerToken)).toBe(0);
+  },
+);

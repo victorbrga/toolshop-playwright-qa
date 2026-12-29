@@ -17,7 +17,7 @@ A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 |---|---|---|---|
 | R1. Vender produto sem estoque ou acima do limite | Alta (defeitos encontrados) | Alto | CMP-02, CMP-03, CMP-07, CMP-08, CMP-25 |
 | R2. Cobrar um valor errado | Alta (defeitos encontrados) | Alto | CMP-01, CMP-19, ADM-06 |
-| R3. Criar pedido duplicado, vazio ou órfão | Alta (defeitos encontrados) | Alto | CMP-10, CMP-11, CMP-20, CMP-21, CMP-22 |
+| R3. Criar pedido duplicado, vazio, órfão ou sem pagamento válido | Alta (defeitos encontrados) | Alto | CMP-10, CMP-11, CMP-20, CMP-21, CMP-22, CMP-26 |
 | R4. Expor dados ou funções de outro usuário | Alta (defeitos encontrados) | Alto | CMP-15, LOG-08, LOG-09, ADM-01 a ADM-04, ADM-06, CTT-14, REG-04 |
 | R5. Impedir o cliente de entrar ou facilitar invasão | Média | Alto | LOG-01, LOG-02, LOG-03, LOG-10 |
 | R6. Perder mensagens de clientes sem avisar | Média | Médio | CTT-01, CTT-07, CTT-08 |
@@ -104,6 +104,7 @@ teste confirma também que **nada foi gravado**.
 | CMP-23 | Apenas um "Thor Hammer" por carrinho | BVA | API | P2 | 2 | A segunda unidade é recusada com 400 |
 | CMP-24 | Relacionados de um produto inexistente `BUG-04` | EP | API | P2 | 2 | 404, sem detalhes internos na resposta |
 | CMP-25 | A quantidade não pode passar do estoque `BUG-20` | BVA | API | P1 | 1 | Estoque de 3: aceita 3 e recusa 4 com 422 |
+| CMP-26 | API recusa pedido com cartão inválido `BUG-21` | EP | API | P1 | 1 | 422 e nenhuma fatura criada |
 
 **Decisão: entrada de itens no carrinho**
 

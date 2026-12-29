@@ -44,14 +44,20 @@ export async function getCartItems(
   return cart_items;
 }
 
-export function placeOrder(request: APIRequestContext, customerToken: string, cartId: string) {
+const CASH_ON_DELIVERY = { payment_method: 'cash-on-delivery', payment_details: {} };
+
+export function placeOrder(
+  request: APIRequestContext,
+  customerToken: string,
+  cartId: string,
+  payment: { payment_method: string; payment_details: object } = CASH_ON_DELIVERY,
+) {
   return request.post(`${env.apiUrl}/invoices`, {
     headers: createAuthHeaders(customerToken),
     data: {
       ...BILLING_ADDRESS,
       cart_id: cartId,
-      payment_method: 'cash-on-delivery',
-      payment_details: {},
+      ...payment,
     },
   });
 }
