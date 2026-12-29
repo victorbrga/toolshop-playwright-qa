@@ -91,8 +91,8 @@ teste confirma também que **nada foi gravado**.
 | CMP-09 | Busca com 2, 3, 40 e 41 caracteres orienta o usuário `BUG-07` | BVA | UI | P2 | 2 | 3 e 40 pesquisam; 2 e 41 exibem um aviso |
 | CMP-10 | Clique duplo em "Add to cart" cria um só carrinho `BUG-03` | Erro e recuperação | UI | P1 | 1 | Um único `POST /carts` e contador da tela igual à quantidade na API |
 | CMP-11 | Falha no pagamento não gera pedido | Erro e recuperação | UI | P1 | 1 | Erro visível, nenhuma chamada a `/invoices` e carrinho preservado |
-| CMP-12 | Sessão expirada no checkout preserva o carrinho | Transição de estado | UI | P2 | 2 | Pede novo login, mantém os itens e não cria pedido |
-| CMP-13 | Clique duplo em "Confirm" gera uma só fatura | Erro e recuperação | UI | P2 | 2 | Exatamente uma fatura nova na API |
+| CMP-12 | Sessão expirada no checkout preserva o carrinho `BUG-25` | Transição de estado | UI | P2 | 2 | Pede novo login, mantém os itens e não cria pedido |
+| CMP-13 | Clique duplo em "Confirm" gera uma só fatura `BUG-13` | Erro e recuperação | UI | P2 | 2 | Exatamente uma fatura nova na API |
 | CMP-15 | Cliente não acessa a fatura de outro cliente | EP | API | P1 | 1 | 404 e nenhum dado da fatura na resposta |
 | CMP-16 | Total na tela é igual ao calculado com os preços da API | EP | Híbrido | P2 | 2 | Valores iguais, centavo a centavo |
 | CMP-17 | Produto inexistente mostra "não encontrado" `BUG-05` | EP | UI | P2 | 2 | Mensagem visível, sem página em branco |
