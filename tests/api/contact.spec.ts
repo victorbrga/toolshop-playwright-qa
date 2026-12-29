@@ -1,8 +1,8 @@
-import { test, expect, type APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
+import { test, expect } from '../../fixtures/test';
 import { createCustomer, getToken } from '../../utils/customer';
 
-async function createAuthHeaders(request: APIRequestContext) {
-  const token = await getToken(request, await createCustomer(request));
+function createAuthHeaders(token: string) {
   return { Authorization: `Bearer ${token}` };
 }
 
@@ -17,8 +17,8 @@ function sendMessage(
   });
 }
 
-test('CTT-09: mensagem aceita até 250 caracteres', async ({ request }) => {
-  const headers = await createAuthHeaders(request);
+test('CTT-09: mensagem aceita até 250 caracteres', async ({ request, customerToken }) => {
+  const headers = createAuthHeaders(customerToken);
 
   expect((await sendMessage(request, headers, 250)).status(), '250 caracteres').toBe(200);
   expect((await sendMessage(request, headers, 251)).status(), '251 caracteres').toBe(422);
@@ -30,8 +30,8 @@ test('CTT-09: mensagem aceita até 250 caracteres', async ({ request }) => {
 test(
   'CTT-13: a API aplica o mínimo de 50 caracteres (BUG-16)',
   { tag: '@known-defect' },
-  async ({ request }) => {
-    const headers = await createAuthHeaders(request);
+  async ({ request, customerToken }) => {
+    const headers = createAuthHeaders(customerToken);
 
     expect((await sendMessage(request, headers, 50)).status(), '50 caracteres').toBe(200);
     expect((await sendMessage(request, headers, 49)).status(), '49 caracteres').toBe(422);
@@ -41,9 +41,10 @@ test(
 test(
   'CTT-14: cliente não responde à mensagem de outro cliente (BUG-19)',
   { tag: '@known-defect' },
-  async ({ request }) => {
-    const ownerHeaders = await createAuthHeaders(request);
-    const otherHeaders = await createAuthHeaders(request);
+  async ({ request, customerToken }) => {
+    const otherCustomer = await createCustomer(request);
+    const ownerHeaders = createAuthHeaders(customerToken);
+    const otherHeaders = createAuthHeaders(await getToken(request, otherCustomer));
     const { id } = await (await sendMessage(request, ownerHeaders, 50)).json();
 
     const reply = await request.post(`/messages/${id}/reply`, {

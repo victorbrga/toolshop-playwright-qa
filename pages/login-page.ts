@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Credentials } from '../utils/customer';
 
-/** Tela de login: onde estão os campos e como usá-los. As asserções ficam nos testes. */
 export class LoginPage {
   readonly emailInput: Locator;
   readonly passwordInput: Locator;
