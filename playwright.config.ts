@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { env } from './fixtures/env';
+import { env } from './utils/env';
 
 const isCI = !!process.env.CI;
 

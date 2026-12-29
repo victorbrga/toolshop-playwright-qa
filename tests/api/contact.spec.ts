@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
-import { createCustomer, getToken } from '../../fixtures/customer';
+import { createCustomer, getToken } from '../../utils/customer';
 
 async function createAuthHeaders(request: APIRequestContext) {
   const token = await getToken(request, await createCustomer(request));

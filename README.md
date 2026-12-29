@@ -67,7 +67,8 @@ tests/
   ui/        testes de interface (fluxos críticos)
   api/       testes de API (contrato, status e erros)
 pages/       Page Objects: ações e estados das telas, sem asserções
-fixtures/    dados e configuração dos testes (cliente de teste, variáveis de ambiente)
+fixtures/    o que o Playwright entrega pronto ao teste (tela aberta, cliente novo, token)
+utils/       funções de apoio (criação de cliente pela API, variáveis de ambiente)
 docs/
   test-plan.md    o que é testado, em qual camada e por quê
   exploration.md  exploração da aplicação: riscos, locators e mapa da API

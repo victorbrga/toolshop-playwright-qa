@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { createCustomer, getToken } from '../../fixtures/customer';
-import { env } from '../../fixtures/env';
+import { createCustomer, getToken } from '../../utils/customer';
+import { env } from '../../utils/env';
 
 const MIN_LENGTH = 50;
 
