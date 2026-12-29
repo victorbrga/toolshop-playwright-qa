@@ -86,7 +86,7 @@ teste confirma também que **nada foi gravado**.
 | CMP-04 | Tela não avança com carrinho vazio | Transição de estado | UI | P2 | 2 | Sem opção de avançar e nenhuma chamada a `/invoices` |
 | CMP-05 | Dados de cartão inválidos são recusados | EP | API | P1 | 1 | 422 com um erro para cada campo inválido |
 | CMP-06 | Quantidade negativa ou decimal é recusada | EP | API | P1 | 1 | 422 e carrinho inalterado |
-| CMP-07 | Limites de quantidade: 0, 1, 99 e 100 | BVA | API | P1 | 1 | 1 e 99 aceitas; 0 e 100 recusadas com 422 |
+| CMP-07 | Limites de quantidade em produto com estoque de sobra: 0, 1, 99 e 100 | BVA | API | P1 | 1 | 1 e 99 aceitas; 0 e 100 recusadas com 422 |
 | CMP-08 | Adições repetidas respeitam o limite de 99 `BUG-02` | BVA | API | P1 | 1 | Após 60 + 60, a segunda adição é recusada e o item continua com 60 |
 | CMP-09 | Busca com 2, 3, 40 e 41 caracteres orienta o usuário `BUG-07` | BVA | UI | P2 | 2 | 3 e 40 pesquisam; 2 e 41 exibem um aviso |
 | CMP-10 | Clique duplo em "Add to cart" cria um só carrinho `BUG-03` | Erro e recuperação | UI | P1 | 1 | Um único `POST /carts` e contador da tela igual à quantidade na API |
