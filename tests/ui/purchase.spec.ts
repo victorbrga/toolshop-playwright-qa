@@ -1,8 +1,18 @@
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
-import { createAuthHeaders } from '../../utils/customer';
+import { createAuthHeaders, getToken } from '../../utils/customer';
 import { env } from '../../utils/env';
-import { getCartItems } from '../../utils/order';
+import { countInvoices, getCartItems } from '../../utils/order';
+
+function trackSentOrders(page: Page) {
+  const sentOrders: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/invoices')) {
+      sentOrders.push(request.url());
+    }
+  });
+  return sentOrders;
+}
 
 async function getOnlyInvoice(request: APIRequestContext, customerToken: string) {
   const headers = createAuthHeaders(customerToken);
@@ -142,5 +152,65 @@ test(
       const [item] = await getCartItems(request, cartId);
       await expect(productPage.cartLink).toHaveText(String(item?.quantity), { timeout: 1_000 });
     }, 'contador da tela igual à quantidade na API').toPass({ timeout: 10_000 });
+  },
+);
+
+test('CMP-11: falha no pagamento não gera pedido', async ({
+  page,
+  customerPaymentPage,
+  customerToken,
+  cartId,
+  request,
+}) => {
+  const sentOrders = trackSentOrders(page);
+  // A API de teste nunca recusa um pagamento válido, então a recusa é simulada.
+  await page.route('**/payment/check', (route) =>
+    route.fulfill({
+      status: 402,
+      headers: { 'access-control-allow-origin': '*' },
+      json: { error: 'Payment declined' },
+    }),
+  );
+
+  await customerPaymentPage.checkPayment();
+
+  await expect(page.getByText('Payment declined')).toBeVisible();
+  await expect(customerPaymentPage.confirmButton).toBeHidden();
+  expect(sentOrders).toHaveLength(0);
+  expect(await countInvoices(request, customerToken)).toBe(0);
+  expect(await getCartItems(request, cartId)).toMatchObject([{ quantity: 1 }]);
+});
+
+test(
+  'CMP-12: sessão expirada no checkout pede novo login e preserva o carrinho',
+  { tag: ['@extended', '@known-defect'] },
+  async ({ page, customerPaymentPage, customer, customerToken, cartId, request }) => {
+    await customerPaymentPage.checkPayment();
+    await expect(customerPaymentPage.confirmButton).toBeVisible();
+    const logout = await request.get(`${env.apiUrl}/users/logout`, {
+      headers: createAuthHeaders(customerToken),
+    });
+    expect(logout.status(), 'fim da sessão').toBe(200);
+
+    await customerPaymentPage.confirmButton.click();
+
+    await expect.soft(page.getByLabel('Email address')).toBeVisible();
+    expect(await countInvoices(request, await getToken(request, customer))).toBe(0);
+    expect(await getCartItems(request, cartId)).toMatchObject([{ quantity: 1 }]);
+  },
+);
+
+test(
+  'CMP-13: clique duplo em "Confirm" gera uma só fatura (BUG-13)',
+  { tag: ['@extended', '@known-defect'] },
+  async ({ page, customerPaymentPage, customerToken, request }) => {
+    const sentOrders = trackSentOrders(page);
+    await customerPaymentPage.checkPayment();
+
+    await customerPaymentPage.confirmButton.dblclick();
+    await expect(customerPaymentPage.orderConfirmation).toBeVisible();
+
+    expect.soft(sentOrders).toHaveLength(1);
+    expect(await countInvoices(request, customerToken)).toBe(1);
   },
 );

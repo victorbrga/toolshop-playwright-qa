@@ -7,12 +7,16 @@ export class CheckoutPage {
   readonly confirmButton: Locator;
   readonly orderConfirmation: Locator;
 
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     this.proceedButton = page.getByRole('button', { name: 'Proceed to checkout' });
     this.paymentMethodSelect = page.getByLabel('Payment method');
     this.checkPaymentButton = page.getByRole('button', { name: 'Check payment' });
     this.confirmButton = page.getByRole('button', { name: 'Confirm' });
     this.orderConfirmation = page.getByText('Thanks for your order!');
+  }
+
+  async goto() {
+    await this.page.goto('/checkout');
   }
 
   /** Carrinho, login e endereço. O endereço vem do cadastro do cliente. */
@@ -22,9 +26,13 @@ export class CheckoutPage {
     await this.proceedButton.click();
   }
 
-  async payOnDelivery() {
+  async checkPayment() {
     await this.paymentMethodSelect.selectOption('Cash on Delivery');
     await this.checkPaymentButton.click();
+  }
+
+  async payOnDelivery() {
+    await this.checkPayment();
     await this.confirmButton.click();
   }
 }

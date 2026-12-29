@@ -5,7 +5,7 @@ import { LoginPage } from '../pages/login-page';
 import { ProductPage } from '../pages/product-page';
 import { createCustomer, getToken, type Credentials } from '../utils/customer';
 import { env } from '../utils/env';
-import { createCart, deleteCart } from '../utils/order';
+import { addToCart, createCart, deleteCart } from '../utils/order';
 import { createProduct, deleteProduct, type NewProduct, type Product } from '../utils/product';
 
 type Fixtures = {
@@ -20,6 +20,7 @@ type Fixtures = {
   productPage: ProductPage;
   customerProductPage: ProductPage;
   checkoutPage: CheckoutPage;
+  customerPaymentPage: CheckoutPage;
 };
 
 /** Entra com o token pronto: o login pela tela já é coberto pelo LOG-01. */
@@ -93,6 +94,20 @@ export const test = base.extend<Fixtures>({
 
   checkoutPage: async ({ page }, use) => {
     await use(new CheckoutPage(page));
+  },
+
+  // Cliente logado, com 1 produto no carrinho, na etapa de pagamento.
+  customerPaymentPage: async (
+    { page, request, customerToken, cartId, createProduct, checkoutPage },
+    use,
+  ) => {
+    const product = await createProduct({ stock: 10 });
+    await addToCart(request, cartId, product.id, 1);
+    await signIn(page, customerToken);
+    await page.addInitScript((id) => sessionStorage.setItem('cart_id', id), cartId);
+    await checkoutPage.goto();
+    await checkoutPage.goToPayment();
+    await use(checkoutPage);
   },
 });
 
