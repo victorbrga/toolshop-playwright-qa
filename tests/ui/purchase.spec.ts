@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
 import { createAuthHeaders, getToken } from '../../utils/customer';
 import { env } from '../../utils/env';
-import { countInvoices, getCartItems } from '../../utils/order';
+import { addToCart, countInvoices, getCartItems } from '../../utils/order';
 
 function trackSentOrders(page: Page) {
   const sentOrders: string[] = [];
@@ -12,6 +13,14 @@ function trackSentOrders(page: Page) {
     }
   });
   return sentOrders;
+}
+
+async function searchFor(page: Page, term: string) {
+  await page.goto('/');
+  // Antes disso, a resposta da lista inicial pode sobrescrever o resultado da busca.
+  await page.getByRole('heading', { name: 'Combination Pliers' }).waitFor();
+  await page.getByRole('textbox', { name: 'Search' }).fill(term);
+  await page.getByRole('button', { name: 'Search' }).click();
 }
 
 async function getOnlyInvoice(request: APIRequestContext, customerToken: string) {
@@ -182,7 +191,7 @@ test('CMP-11: falha no pagamento não gera pedido', async ({
 });
 
 test(
-  'CMP-12: sessão expirada no checkout pede novo login e preserva o carrinho',
+  'CMP-12: sessão expirada no checkout pede novo login e preserva o carrinho (BUG-25)',
   { tag: ['@extended', '@known-defect'] },
   async ({ page, customerPaymentPage, customer, customerToken, cartId, request }) => {
     await customerPaymentPage.checkPayment();
@@ -212,5 +221,62 @@ test(
 
     expect.soft(sentOrders).toHaveLength(1);
     expect(await countInvoices(request, customerToken)).toBe(1);
+  },
+);
+
+for (const term of ['saw', 'a'.repeat(40)]) {
+  test(
+    `CMP-09: busca com ${term.length} caracteres é feita`,
+    { tag: '@extended' },
+    async ({ page, request }) => {
+      const response = await request.get(`${env.apiUrl}/products/search`, { params: { q: term } });
+      const { total } = await response.json();
+
+      await searchFor(page, term);
+
+      await expect(page.getByText(`${total} products found for '${term}'`)).toBeVisible();
+    },
+  );
+}
+
+for (const term of ['sa', 'a'.repeat(41)]) {
+  test(
+    `CMP-09: busca com ${term.length} caracteres exibe um aviso (BUG-07)`,
+    { tag: ['@extended', '@known-defect'] },
+    async ({ page }) => {
+      await searchFor(page, term);
+
+      await expect(page.getByRole('alert')).toBeVisible();
+    },
+  );
+}
+
+test(
+  'CMP-16: subtotal, desconto e total da tela batem com os preços da API',
+  { tag: '@extended' },
+  async ({ page, checkoutPage, cartId, createProduct, request }) => {
+    const product = await createProduct({ stock: 10, price: 10.33 });
+    const rental = await createProduct({ stock: 10, price: 20.1, isRental: true });
+    await addToCart(request, cartId, product.id, 3);
+    await addToCart(request, cartId, rental.id, 2);
+    await page.addInitScript((id) => sessionStorage.setItem('cart_id', id), cartId);
+
+    await checkoutPage.goto();
+
+    await expect(page.getByRole('row', { name: product.name })).toContainText('$30.99');
+    await expect(page.getByRole('row', { name: rental.name })).toContainText('$40.20');
+    await expect(page.getByRole('row', { name: /^Subtotal/ })).toContainText('$71.19');
+    await expect(page.getByRole('row', { name: /^Discount \(15%\)/ })).toContainText('$10.68');
+    await expect(page.getByRole('row', { name: /^Total/ })).toContainText('$60.51');
+  },
+);
+
+test(
+  'CMP-17: produto inexistente mostra "não encontrado" (BUG-05)',
+  { tag: ['@extended', '@known-defect'] },
+  async ({ page, productPage }) => {
+    await productPage.goto(randomUUID());
+
+    await expect(page.getByText(/not found/i)).toBeVisible();
   },
 );
