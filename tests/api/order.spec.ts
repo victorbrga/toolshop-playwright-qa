@@ -3,6 +3,33 @@ import { test, expect } from '../../fixtures/test';
 import { createAuthHeaders, createCustomer, getToken } from '../../utils/customer';
 import { addToCart, countInvoices, placeOrder } from '../../utils/order';
 
+const VALID_CARD = {
+  credit_card_number: '1111-1111-1111-1111',
+  expiration_date: '12/2099',
+  cvv: '123',
+  card_holder_name: 'Ana Souza',
+};
+
+for (const { description, field, value } of [
+  { description: 'número incompleto', field: 'credit_card_number', value: '1111-1111' },
+  { description: 'validade vencida', field: 'expiration_date', value: '01/2020' },
+  { description: 'CVV com 2 dígitos', field: 'cvv', value: '12' },
+  { description: 'nome com números', field: 'card_holder_name', value: 'Ana 123' },
+]) {
+  test(`CMP-05: cartão com ${description} é recusado`, async ({ request }) => {
+    const response = await request.post('/payment/check', {
+      data: {
+        payment_method: 'credit-card',
+        payment_details: { ...VALID_CARD, [field]: value },
+      },
+    });
+
+    expect(response.status()).toBe(422);
+    const { errors } = await response.json();
+    expect(Object.keys(errors)).toEqual([`payment_details.${field}`]);
+  });
+}
+
 test('CMP-15: cliente não acessa a fatura de outro cliente', async ({
   request,
   cartId,
