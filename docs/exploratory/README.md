@@ -50,6 +50,7 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-23 | Abrir o checkout sem nunca ter adicionado um produto não mostra o aviso de carrinho vazio, só as etapas; o console registra um `TypeError` | Baixa | Automação do CMP-04 |
 | BUG-24 | No checkout, a resposta do cadastro sobrescreve o endereço que o cliente já digitou, se chegar depois | Média | Automação do CMP-01 |
 | BUG-25 | Com a sessão expirada no checkout (o token dura 5 minutos), "Confirm" não faz nada: nenhum aviso nem pedido de login | Alta | Automação do CMP-12 |
+| BUG-26 | Buscar antes de a lista inicial carregar mostra a lista inteira como resultado ("141 products found for 'saw'", com 2 corretos) | Média | Automação do CMP-09 |
 
 ## Testes restritos ao ambiente local
 
