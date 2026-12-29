@@ -35,7 +35,7 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-08 | Busca só com espaços é enviada e exibida como "0 products found for '     '" | Baixa | 01 |
 | BUG-09 | Cliente logado que abre `/admin/*` vê o formulário de login, com o próprio nome no menu (deveria ver "acesso negado") | Baixa | 03 |
 | BUG-10 | Botões sem nome acessível ("mostrar senha", remover item do carrinho) | Média (acessibilidade) | 04 |
-| BUG-11 | Mensagens de erro sem `role="alert"` no login e no cartão (no contato, têm) | Baixa (acessibilidade) | 04 |
+| BUG-11 | Mensagens de erro do cartão não são anunciadas por leitores de tela: sem `role="alert"` nem `aria-live` (no login e no contato, são) | Baixa (acessibilidade) | 04 |
 | BUG-12 | A API cria pedido com o **carrinho vazio**: fatura de total 0, sem itens | Alta | 06 |
 | BUG-13 | O mesmo carrinho pode ser comprado mais de uma vez; compras simultâneas geram duas faturas com o **mesmo número** | Crítica | 06 |
 | BUG-14 | Pedido com carrinho inexistente responde 404, mas deixa uma fatura gravada | Alta | 06 |
@@ -51,6 +51,7 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-24 | No checkout, a resposta do cadastro sobrescreve o endereço que o cliente já digitou, se chegar depois | Média | Automação do CMP-01 |
 | BUG-25 | Com a sessão expirada no checkout (o token dura 5 minutos), "Confirm" não faz nada: nenhum aviso nem pedido de login | Alta | Automação do CMP-12 |
 | BUG-26 | Buscar antes de a lista inicial carregar mostra a lista inteira como resultado ("141 products found for 'saw'", com 2 corretos) | Média | Automação do CMP-09 |
+| BUG-27 | Um cliente comum altera o status do pedido de **outro** cliente (`PUT /invoices/{id}/status`) | Crítica | Automação do ADM-05 |
 
 ## Testes restritos ao ambiente local
 

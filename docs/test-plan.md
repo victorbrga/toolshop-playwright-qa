@@ -18,7 +18,7 @@ A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 | R1. Vender produto sem estoque ou acima do limite | Alta (defeitos encontrados) | Alto | CMP-02, CMP-03, CMP-07, CMP-08, CMP-25 |
 | R2. Cobrar um valor errado | Alta (defeitos encontrados) | Alto | CMP-01, CMP-19, ADM-06 |
 | R3. Criar pedido duplicado, vazio, órfão ou sem pagamento válido | Alta (defeitos encontrados) | Alto | CMP-10, CMP-11, CMP-20, CMP-21, CMP-22, CMP-26 |
-| R4. Expor dados ou funções de outro usuário | Alta (defeitos encontrados) | Alto | CMP-15, LOG-08, LOG-09, ADM-01 a ADM-04, ADM-06, CTT-14, REG-04 |
+| R4. Expor dados ou funções de outro usuário | Alta (defeitos encontrados) | Alto | CMP-15, LOG-08, LOG-09, ADM-01 a ADM-04, ADM-06, ADM-07, CMP-27, CTT-14, REG-04 |
 | R5. Impedir o cliente de entrar ou facilitar invasão | Média | Alto | LOG-01, LOG-02, LOG-03, LOG-10 |
 | R6. Perder mensagens de clientes sem avisar | Média | Médio | CTT-01, CTT-07, CTT-08 |
 
@@ -54,8 +54,8 @@ produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03
 
 | Entrega | Conteúdo | API | UI | Híbrido | Total |
 |---|---|---|---|---|---|
-| **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 27 | 10 | 1 | 38 |
-| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 5 | 17 | 3 | 25 |
+| **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 29 | 10 | 1 | 40 |
+| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 5 | 21 | 3 | 29 |
 
 **Só a Entrega 1 roda na esteira** (`npm run test:ci`) e bloqueia o merge: ela cobre os riscos mais altos e mantém a
 resposta rápida em cada pull request. Os testes da Entrega 2 levam a tag `@extended` e rodam localmente, com `npm test`.
@@ -105,6 +105,10 @@ teste confirma também que **nada foi gravado**.
 | CMP-24 | Relacionados de um produto inexistente `BUG-04` | EP | API | P2 | 2 | 404, sem detalhes internos na resposta |
 | CMP-25 | A quantidade não pode passar do estoque `BUG-20` | BVA | API | P1 | 1 | Estoque de 3: aceita 3 e recusa 4 com 422 |
 | CMP-26 | API recusa pedido com cartão inválido `BUG-21` | EP | API | P1 | 1 | 422 e nenhuma fatura criada |
+| CMP-27 | A fatura não devolve os dados completos do cartão `BUG-22` | EP | API | P1 | 1 | Resposta sem o número completo do cartão e sem o CVV |
+| CMP-28 | Checkout aberto sem carrinho avisa que está vazio `BUG-23` | Transição de estado | UI | P2 | 2 | "The cart is empty." visível |
+| CMP-29 | Endereço digitado no checkout não é sobrescrito `BUG-24` | Erro e recuperação | UI | P2 | 2 | Com a resposta do cadastro atrasada, o campo mantém o que o cliente digitou |
+| CMP-30 | Busca feita antes de a lista carregar mostra só o resultado `BUG-26` | Erro e recuperação | UI | P2 | 2 | Com a lista inicial atrasada, a tela mostra só os produtos da busca |
 
 **Decisão: entrada de itens no carrinho**
 
@@ -160,7 +164,7 @@ teste confirma também que **nada foi gravado**.
 | CTT-13 | A API aplica o mínimo de 50 caracteres `BUG-16` | BVA | API | P1 | 1 | 49 recusada com 422; 50 aceita |
 | CTT-14 | Cliente não responde à mensagem de outro cliente `BUG-19` | EP | API | P1 | 1 | 403 ou 404 e nenhuma resposta gravada |
 
-## 8. Autorização, cadastro e consistência
+## 8. Autorização, cadastro, consistência e acessibilidade
 
 | ID | Cenário | Técnica | Camada | Prior. | Entrega | Resultado esperado |
 |---|---|---|---|---|---|---|
@@ -170,11 +174,13 @@ teste confirma também que **nada foi gravado**.
 | ADM-04 | Cliente vê apenas as próprias faturas | EP | API | P1 | 1 | Todas as faturas com o `user_id` do cliente |
 | ADM-05 | Status de pedido desconhecido é recusado | EP | API | P2 | 2 | 422 e status anterior mantido |
 | ADM-06 | Só o administrador altera o catálogo e os preços `BUG-18` | EP | API | P1 | 1 | 401 sem token, 403 como cliente, e preço inalterado |
+| ADM-07 | Cliente não altera o status do pedido de outro cliente `BUG-27` | EP | API | P1 | 1 | 403 ou 404 e status inalterado |
 | REG-01 | Regras de senha no cadastro | BVA e EP | API | P1 | 1 | 422 com a regra violada: 7 caracteres, sem maiúscula, sem número, sem símbolo; 8 caracteres válidos aceitos |
 | REG-02 | E-mail já cadastrado é recusado | EP | API | P1 | 1 | 409 |
 | REG-03 | Campos obrigatórios ausentes no cadastro | EP | API | P2 | 2 | 422 com um erro por campo |
 | REG-04 | Cadastro com `role: admin` não concede privilégio | EP | API | P1 | 1 | Usuário criado recebe 403 em `GET /users` |
 | HYB-01 | Produto criado pela API aparece na busca da loja | EP | Híbrido | P1 | 1 | Mesmo nome e mesmo preço na tela |
+| ACC-01 | Botões só com ícone têm nome acessível `BUG-10` | EP | UI | P2 | 2 | "Mostrar senha" e remover item do carrinho encontrados pelo papel e pelo nome |
 
 ## 9. Ambiente e dados
 
@@ -191,6 +197,15 @@ defeito existir. A falha não é escondida nem invertida:
 - os testes recebem a tag `@known-defect` e rodam em uma execução separada, visível no relatório;
 - a suíte principal não os inclui, então um vermelho nela indica sempre uma regressão nova;
 - quando o defeito é corrigido, o teste passa, perde a tag e entra na suíte principal.
+
+Quatro defeitos de severidade baixa ficam registrados, mas sem teste automatizado:
+
+| Defeito | Motivo |
+|---|---|
+| BUG-08. Busca só com espaços é enviada | Efeito apenas visual, sem prejuízo ao cliente; os limites da busca estão no CMP-09 |
+| BUG-09. Cliente em `/admin/*` vê o formulário de login | O risco é o acesso aos dados, e o ADM-02 comprova o bloqueio na API |
+| BUG-11. Erro do cartão não é anunciado por leitores de tela | Baixa prioridade; a recusa de cartão inválido está no CMP-05 |
+| BUG-17. Resposta 403 ausente no Swagger | O defeito é da documentação; o comportamento está correto e é verificado no ADM-02 |
 
 ## 11. Confiabilidade da suíte
 
@@ -223,4 +238,4 @@ test('CMP-01: cliente logado conclui uma compra', async ({ page }) => {
 - Cada teste P1 da suíte principal comprovado por mutação manual.
 - Cinco execuções seguidas da suíte principal, sem falha e sem teste instável.
 - Suíte principal verde no GitHub Actions, com relatório publicado.
-- Defeitos conhecidos registrados com severidade e ligados ao cenário que os demonstra.
+- Defeitos conhecidos registrados com severidade e ligados ao cenário que os demonstra, ou ao motivo de não terem um.
