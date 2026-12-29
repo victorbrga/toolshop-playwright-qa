@@ -2,10 +2,10 @@
 
 Automação de testes de UI e API do [Toolshop](https://github.com/testsmith-io/practice-software-testing)
 (Practice Software Testing) com Playwright e TypeScript, rodando contra a aplicação
-em Docker e validada no GitHub Actions.
+em Docker.
 
-> **Status:** em construção. Os testes de login (UI e API) estão prontos; contato e compra
-> são os próximos fluxos (veja o [roadmap](#roadmap)).
+> **Status:** em construção. Login e os cenários essenciais de contato estão prontos;
+> a compra é o próximo fluxo (veja o [roadmap](#roadmap)).
 
 ## Objetivo
 
@@ -34,15 +34,31 @@ Comandos do [README oficial](https://github.com/testsmith-io/practice-software-t
 ```bash
 git clone https://github.com/testsmith-io/practice-software-testing.git
 cd practice-software-testing
-docker compose up -d   # a primeira execução pode levar alguns minutos
+docker compose up -d
+docker compose ps -a composer   # repita até aparecer "Exited (0)"
 docker exec -it pst-laravel-api-1 php artisan migrate:fresh --seed
 ```
+
+O container `composer` instala as dependências da API e pode levar vários minutos na primeira vez. Antes de ele
+terminar, o último comando falha com um erro de `vendor/autoload.php`.
 
 | Serviço | URL |
 |---|---|
 | UI | http://localhost:4200 |
 | API | http://localhost:8091 |
 | Swagger | http://localhost:8091/api/documentation |
+
+**Problemas comuns**
+
+| Sintoma | Solução |
+|---|---|
+| A API responde 500 sem mensagem | `docker exec -u root pst-laravel-api-1 chmod -R a+rwX storage` |
+| No Windows, a API fica lenta a cada minuto e os testes estouram o tempo | Desligar a releitura de arquivos do PHP, com os comandos abaixo |
+
+```bash
+docker exec -u root pst-laravel-api-1 sh -c "echo opcache.validate_timestamps=0 > /usr/local/etc/php/conf.d/zz-local-tests.ini"
+docker kill -s USR2 pst-laravel-api-1   # recarrega o PHP, sem desligar o container
+```
 
 ## Como rodar os testes
 
@@ -55,6 +71,9 @@ npm test
 
 | Comando | O que faz |
 |---|---|
+| `npm test` | Suíte principal: todos os testes, menos os de defeitos conhecidos |
+| `npm run test:ci` | Só os cenários mais críticos (Entrega 1 do [plano](docs/test-plan.md)) |
+| `npm run test:defects` | Testes dos defeitos conhecidos do Toolshop, que **falham de propósito** até a correção |
 | `npm run test:ui` | Só os testes de interface |
 | `npm run test:api` | Só os testes de API, sem navegador |
 | `npm run report` | Abre o último relatório HTML |
