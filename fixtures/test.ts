@@ -1,4 +1,5 @@
-import { test as base } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
+import { CheckoutPage } from '../pages/checkout-page';
 import { ContactPage } from '../pages/contact-page';
 import { LoginPage } from '../pages/login-page';
 import { ProductPage } from '../pages/product-page';
@@ -17,7 +18,14 @@ type Fixtures = {
   contactPage: ContactPage;
   customerContactPage: ContactPage;
   productPage: ProductPage;
+  customerProductPage: ProductPage;
+  checkoutPage: CheckoutPage;
 };
+
+/** Entra com o token pronto: o login pela tela já é coberto pelo LOG-01. */
+function signIn(page: Page, token: string) {
+  return page.addInitScript((value) => localStorage.setItem('auth-token', value), token);
+}
 
 export const test = base.extend<Fixtures>({
   customer: async ({ request }, use) => {
@@ -65,9 +73,8 @@ export const test = base.extend<Fixtures>({
     await use(contactPage);
   },
 
-  // Entra com o token pronto: o login pela tela já é coberto pelo LOG-01.
   customerContactPage: async ({ page, customerToken }, use) => {
-    await page.addInitScript((token) => localStorage.setItem('auth-token', token), customerToken);
+    await signIn(page, customerToken);
     const contactPage = new ContactPage(page);
     await contactPage.goto();
     // O formulário só reconhece o cliente depois desta saudação.
@@ -77,6 +84,15 @@ export const test = base.extend<Fixtures>({
 
   productPage: async ({ page }, use) => {
     await use(new ProductPage(page));
+  },
+
+  customerProductPage: async ({ page, customerToken }, use) => {
+    await signIn(page, customerToken);
+    await use(new ProductPage(page));
+  },
+
+  checkoutPage: async ({ page }, use) => {
+    await use(new CheckoutPage(page));
   },
 });
 

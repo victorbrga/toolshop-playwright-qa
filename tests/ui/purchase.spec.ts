@@ -1,5 +1,90 @@
+import type { APIRequestContext } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
+import { createAuthHeaders } from '../../utils/customer';
+import { env } from '../../utils/env';
 import { getCartItems } from '../../utils/order';
+
+async function getOnlyInvoice(request: APIRequestContext, customerToken: string) {
+  const headers = createAuthHeaders(customerToken);
+  const invoices = await (await request.get(`${env.apiUrl}/invoices`, { headers })).json();
+  expect(invoices.total, 'faturas do cliente').toBe(1);
+
+  const [{ id }] = invoices.data;
+  return (await request.get(`${env.apiUrl}/invoices/${id}`, { headers })).json();
+}
+
+test('CMP-01: cliente logado conclui uma compra', async ({
+  customerProductPage,
+  checkoutPage,
+  createProduct,
+  customerToken,
+  request,
+}) => {
+  // Jornada longa: perto do limite de 30 s com o Toolshop no Docker.
+  test.slow();
+  const product = await createProduct({ stock: 10, price: 10.33 });
+
+  await test.step('Dado um cliente logado com 2 unidades no carrinho', async () => {
+    await customerProductPage.goto(product.id);
+    await customerProductPage.quantityInput.fill('2');
+    await customerProductPage.addToCartButton.click();
+    await expect(customerProductPage.cartLink).toHaveText('2');
+    await customerProductPage.cartLink.click();
+  });
+
+  await test.step('Quando conclui o checkout', async () => {
+    await checkoutPage.goToPayment();
+    await checkoutPage.payOnDelivery();
+    await expect(checkoutPage.orderConfirmation).toBeVisible();
+  });
+
+  await test.step('Então a fatura da tela existe na API com item e total corretos', async () => {
+    const invoice = await getOnlyInvoice(request, customerToken);
+    await expect(checkoutPage.orderConfirmation).toContainText(invoice.invoice_number);
+    expect(invoice).toMatchObject({
+      total: 20.66,
+      invoicelines: [{ product_id: product.id, quantity: 2 }],
+    });
+  });
+
+  await test.step('E o carrinho fica vazio', async () => {
+    await expect(customerProductPage.cartLink).toBeHidden();
+  });
+});
+
+test.describe('Compra em viewport mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test(
+    'CMP-18: cliente logado conclui uma compra no celular',
+    { tag: '@extended' },
+    async ({ page, customerProductPage, checkoutPage, createProduct, customerToken, request }) => {
+      test.slow();
+      const product = await createProduct({ stock: 10, price: 10.33 });
+      const menuButton = page.getByRole('button', { name: 'Toggle navigation' });
+
+      await customerProductPage.goto(product.id);
+      await customerProductPage.addToCartButton.tap();
+      await expect(customerProductPage.addedToCartMessage).toBeVisible();
+      await menuButton.tap();
+      await customerProductPage.cartLink.tap();
+      await checkoutPage.goToPayment();
+      await checkoutPage.payOnDelivery();
+      await expect(checkoutPage.orderConfirmation).toBeVisible();
+
+      const invoice = await getOnlyInvoice(request, customerToken);
+      await expect(checkoutPage.orderConfirmation).toContainText(invoice.invoice_number);
+      expect(invoice).toMatchObject({
+        total: 10.33,
+        invoicelines: [{ product_id: product.id, quantity: 1 }],
+      });
+
+      // Menu aberto: sem isso, o carrinho estaria escondido junto com o menu.
+      await expect(page.getByRole('link', { name: 'Contact' })).toBeVisible();
+      await expect(customerProductPage.cartLink).toBeHidden();
+    },
+  );
+});
 
 test('CMP-02: tela impede adicionar produto sem estoque', async ({
   productPage,

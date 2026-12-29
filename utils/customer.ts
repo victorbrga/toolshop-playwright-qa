@@ -4,6 +4,15 @@ import { env } from './env';
 
 export type Credentials = { email: string; password: string };
 
+const ADDRESS = {
+  street: 'Autarboulevard',
+  house_number: '1',
+  city: 'Stroe',
+  state: 'Groningen',
+  country: 'NL',
+  postal_code: '1011AB',
+};
+
 /** Cria um cliente novo pela API, para o teste não depender de contas compartilhadas. */
 export async function createCustomer(request: APIRequestContext): Promise<Credentials> {
   const id = randomUUID();
@@ -12,7 +21,7 @@ export async function createCustomer(request: APIRequestContext): Promise<Creden
 
   const response = await request.post(`${env.apiUrl}/users/register`, {
     headers: { Accept: 'application/json' },
-    data: { first_name: 'Cliente', last_name: 'Teste', ...credentials },
+    data: { first_name: 'Cliente', last_name: 'Teste', address: ADDRESS, ...credentials },
   });
   expect(response.status(), 'cadastro do cliente de teste').toBe(201);
 
