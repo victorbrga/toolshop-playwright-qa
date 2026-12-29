@@ -145,17 +145,22 @@ test(
   'CMP-10: clique duplo em "Add to cart" cria um só carrinho (BUG-03)',
   { tag: '@known-defect' },
   async ({ page, productPage, request }) => {
+    // Sem folga, a lentidão do Toolshop esconderia o motivo real da falha.
+    test.slow();
     const createdCarts: string[] = [];
     page.on('request', (sent) => {
       if (sent.method() === 'POST' && sent.url().endsWith('/carts')) createdCarts.push(sent.url());
     });
-    await page.goto('/');
-    await page.getByRole('heading', { name: 'Combination Pliers' }).click();
+    const search = await request.get(`${env.apiUrl}/products/search`, {
+      params: { q: 'Combination Pliers' },
+    });
+    const [product] = (await search.json()).data;
+    await productPage.goto(product.id);
 
     await productPage.addToCartButton.dblclick();
-    await expect(productPage.addedToCartMessage.first()).toBeVisible();
 
     expect.soft(createdCarts).toHaveLength(1);
+    await expect(productPage.addedToCartMessage.first()).toBeVisible();
     const cartId = await page.evaluate(() => sessionStorage.getItem('cart_id') ?? '');
     await expect(async () => {
       const [item] = await getCartItems(request, cartId);
@@ -217,9 +222,9 @@ test(
     await customerPaymentPage.checkPayment();
 
     await customerPaymentPage.confirmButton.dblclick();
-    await expect(customerPaymentPage.orderConfirmation).toBeVisible();
 
     expect.soft(sentOrders).toHaveLength(1);
+    await expect(customerPaymentPage.orderConfirmation).toBeVisible();
     expect(await countInvoices(request, customerToken)).toBe(1);
   },
 );

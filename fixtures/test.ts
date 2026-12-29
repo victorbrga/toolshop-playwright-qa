@@ -100,7 +100,10 @@ export const test = base.extend<Fixtures>({
   customerPaymentPage: async (
     { page, request, customerToken, cartId, createProduct, checkoutPage },
     use,
+    testInfo,
   ) => {
+    // Preparo longo: perto do limite de 30 s com o Toolshop no Docker.
+    testInfo.slow();
     const product = await createProduct({ stock: 10 });
     await addToCart(request, cartId, product.id, 1);
     await signIn(page, customerToken);
