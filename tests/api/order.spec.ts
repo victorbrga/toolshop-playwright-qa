@@ -1,6 +1,73 @@
+import { randomUUID } from 'node:crypto';
 import { test, expect } from '../../fixtures/test';
-import { createAuthHeaders } from '../../utils/customer';
-import { addToCart, placeOrder } from '../../utils/order';
+import { createAuthHeaders, createCustomer, getToken } from '../../utils/customer';
+import { addToCart, countInvoices, placeOrder } from '../../utils/order';
+
+test('CMP-15: cliente não acessa a fatura de outro cliente', async ({
+  request,
+  cartId,
+  createProduct,
+  customerToken,
+}) => {
+  const product = await createProduct({ stock: 10 });
+  expect((await addToCart(request, cartId, product.id, 1)).status()).toBe(200);
+  const order = await placeOrder(request, customerToken, cartId);
+  expect(order.status()).toBe(201);
+  const invoice = await order.json();
+  const otherToken = await getToken(request, await createCustomer(request));
+
+  const asOwner = await request.get(`/invoices/${invoice.id}`, {
+    headers: createAuthHeaders(customerToken),
+  });
+  const asOther = await request.get(`/invoices/${invoice.id}`, {
+    headers: createAuthHeaders(otherToken),
+  });
+
+  expect(asOwner.status(), 'dono da fatura').toBe(200);
+  expect(asOther.status(), 'outro cliente').toBe(404);
+  expect(await asOther.text()).not.toContain(invoice.invoice_number);
+});
+
+const PRODUCT = { stock: 10, price: 10.33 };
+const RENTAL = { stock: 10, price: 20.1, isRental: true };
+
+for (const { cart, items, subtotal, total } of [
+  { cart: 'só produto', items: [PRODUCT], subtotal: 10.33, total: 10.33 },
+  { cart: 'só aluguel', items: [RENTAL], subtotal: 20.1, total: 20.1 },
+  { cart: 'produto e aluguel (15%)', items: [PRODUCT, RENTAL], subtotal: 30.43, total: 25.87 },
+]) {
+  test(`CMP-19: total da fatura com ${cart}`, async ({
+    request,
+    cartId,
+    createProduct,
+    customerToken,
+  }) => {
+    for (const item of items) {
+      const product = await createProduct(item);
+      expect((await addToCart(request, cartId, product.id, 1)).status()).toBe(200);
+    }
+
+    const order = await placeOrder(request, customerToken, cartId);
+    expect(order.status()).toBe(201);
+    const { id } = await order.json();
+
+    const invoice = await request.get(`/invoices/${id}`, {
+      headers: createAuthHeaders(customerToken),
+    });
+    expect(await invoice.json()).toMatchObject({ subtotal, total });
+  });
+}
+
+test(
+  'CMP-20: API recusa pedido com carrinho vazio (BUG-12)',
+  { tag: '@known-defect' },
+  async ({ request, cartId, customerToken }) => {
+    const order = await placeOrder(request, customerToken, cartId);
+
+    expect.soft(order.status()).toBe(422);
+    expect(await countInvoices(request, customerToken)).toBe(0);
+  },
+);
 
 test(
   'CMP-21: um carrinho gera um único pedido (BUG-13)',
@@ -13,7 +80,17 @@ test(
     const secondOrder = await placeOrder(request, customerToken, cartId);
 
     expect([404, 409, 422], '2ª compra do mesmo carrinho').toContain(secondOrder.status());
-    const invoices = await request.get('/invoices', { headers: createAuthHeaders(customerToken) });
-    expect((await invoices.json()).total).toBe(1);
+    expect(await countInvoices(request, customerToken)).toBe(1);
+  },
+);
+
+test(
+  'CMP-22: carrinho inexistente não deixa fatura gravada (BUG-14)',
+  { tag: '@known-defect' },
+  async ({ request, customerToken }) => {
+    const order = await placeOrder(request, customerToken, randomUUID());
+
+    expect(order.status()).toBe(404);
+    expect(await countInvoices(request, customerToken)).toBe(0);
   },
 );

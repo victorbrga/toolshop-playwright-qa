@@ -55,3 +55,16 @@ export function placeOrder(request: APIRequestContext, customerToken: string, ca
     },
   });
 }
+
+export async function countInvoices(
+  request: APIRequestContext,
+  customerToken: string,
+): Promise<number> {
+  const response = await request.get(`${env.apiUrl}/invoices`, {
+    headers: createAuthHeaders(customerToken),
+  });
+  expect(response.status(), 'consulta das faturas do cliente').toBe(200);
+
+  const { total } = await response.json();
+  return total;
+}
