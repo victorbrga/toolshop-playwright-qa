@@ -54,7 +54,7 @@ produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03
 
 | Entrega | Conteúdo | API | UI | Híbrido | Total |
 |---|---|---|---|---|---|
-| **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 26 | 10 | 1 | 37 |
+| **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 27 | 10 | 1 | 38 |
 | **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 5 | 17 | 3 | 25 |
 
 **Só a Entrega 1 roda na esteira** (`npm run test:ci`) e bloqueia o merge: ela cobre os riscos mais altos e mantém a
