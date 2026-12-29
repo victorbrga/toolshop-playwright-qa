@@ -64,7 +64,7 @@ O Toolshop também tem atributos `data-test` em quase todos os elementos. Eles s
 ## 4. Achados
 
 Os defeitos confirmados nas sessões exploratórias estão consolidados, com severidade, em
-[exploratory/README.md](exploratory/README.md#defeitos-encontrados) (BUG-01 a BUG-23). Observações desta
+[exploratory/README.md](exploratory/README.md#defeitos-encontrados) (BUG-01 a BUG-24). Observações desta
 primeira passada que não viraram defeito:
 
 | # | Observação | Situação |

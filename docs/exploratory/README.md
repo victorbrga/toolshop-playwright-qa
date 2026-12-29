@@ -48,6 +48,7 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-21 | A API cria pedido com **cartão inválido** (número incompleto, vencido, CVV de 1 dígito); a validação só existe em `/payment/check` | Alta | Automação do CMP-05 |
 | BUG-22 | A consulta da fatura devolve o número completo do cartão e o CVV | Alta | Automação do CMP-05 |
 | BUG-23 | Abrir o checkout sem nunca ter adicionado um produto não mostra o aviso de carrinho vazio, só as etapas; o console registra um `TypeError` | Baixa | Automação do CMP-04 |
+| BUG-24 | No checkout, a resposta do cadastro sobrescreve o endereço que o cliente já digitou, se chegar depois | Média | Automação do CMP-01 |
 
 ## Testes restritos ao ambiente local
 
