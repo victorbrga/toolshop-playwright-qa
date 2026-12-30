@@ -11,9 +11,9 @@ export default defineConfig({
   forbidOnly: isCI,
   // Sem retry local: um teste instável precisa aparecer, não ser mascarado.
   retries: isCI ? 2 : 0,
-  // Local: 1 worker, porque o Toolshop no Docker atende poucas requisições ao mesmo tempo.
-  // No CI, cada job roda num ambiente isolado, então o paralelismo fica livre.
-  workers: isCI ? undefined : 1,
+  // Um teste por vez: criar um produto apaga todo o cache do Toolshop, e uma requisição
+  // simultânea pode receber 401 mesmo com um token válido.
+  workers: 1,
   // A tela do Toolshop roda em modo de desenvolvimento e demora mais que os 5 s padrão para carregar.
   expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
