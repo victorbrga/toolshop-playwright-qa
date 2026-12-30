@@ -55,7 +55,7 @@ produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03
 | Entrega | Conteúdo | API | UI | Híbrido | Total |
 |---|---|---|---|---|---|
 | **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 29 | 10 | 1 | 40 |
-| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 5 | 21 | 3 | 29 |
+| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 6 | 21 | 3 | 30 |
 
 **Só a Entrega 1 roda na esteira** (`npm run test:ci`) e bloqueia o merge: ela cobre os riscos mais altos e mantém a
 resposta rápida em cada pull request. Os testes da Entrega 2 levam a tag `@extended` e rodam localmente, com `npm test`.
@@ -109,6 +109,7 @@ teste confirma também que **nada foi gravado**.
 | CMP-28 | Checkout aberto sem carrinho avisa que está vazio `BUG-23` | Transição de estado | UI | P2 | 2 | "The cart is empty." visível |
 | CMP-29 | Endereço digitado no checkout não é sobrescrito `BUG-24` | Erro e recuperação | UI | P2 | 2 | Com a resposta do cadastro atrasada, o campo mantém o que o cliente digitou |
 | CMP-30 | Busca feita antes de a lista carregar mostra só o resultado `BUG-26` | Erro e recuperação | UI | P2 | 2 | Com a lista inicial atrasada, a tela mostra só os produtos da busca |
+| CMP-31 | Busca com uma palavra curta do nome encontra o produto `BUG-28` | EP | API | P2 | 2 | O produto criado aparece com e sem a palavra de 2 letras |
 
 **Decisão: entrada de itens no carrinho**
 
