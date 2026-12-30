@@ -27,7 +27,8 @@ services:
   web:
     image: nginx:1.28-alpine
     ports:
-      - 8091:80
+      # Só este computador acessa a loja: as contas de demonstração são públicas.
+      - 127.0.0.1:8091:80
     volumes:
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
@@ -40,7 +41,7 @@ services:
   ui:
     image: testsmith/practice-software-testing-sprint5-ui:2.5
     ports:
-      - 4200:4200
+      - 127.0.0.1:4200:4200
     healthcheck:
       test: wget -q -O /dev/null http://127.0.0.1:4200/ || curl -sf -o /dev/null http://127.0.0.1:4200/
       interval: 3s

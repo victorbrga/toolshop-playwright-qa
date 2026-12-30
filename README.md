@@ -52,6 +52,9 @@ Os testes rodam contra o Toolshop local, na versão 2.5, e não contra o site p�
 | Sintoma | Solução |
 |---|---|
 | `port is already allocated` | Outro programa usa a porta 4200 ou 8091; feche-o e repita `npm run toolshop` |
+| `O Toolshop não respondeu` | A loja está desligada; rode `npm run toolshop` |
+| Navegador não abre no Linux (`missing dependencies`) | Rode `npx playwright install-deps chromium` |
+| Testes que criam clientes demoram ou falham sem internet | O cadastro da loja consulta um serviço externo de senhas vazadas; conecte-se e repita |
 | Muito lento em Mac com chip Apple | As imagens do Toolshop são só para Intel/AMD e rodam por emulação |
 
 **Comandos**

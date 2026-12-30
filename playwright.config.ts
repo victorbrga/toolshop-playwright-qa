@@ -5,6 +5,7 @@ const isCI = !!process.env.CI;
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './utils/check-toolshop.ts',
   fullyParallel: true,
   // Impede que um test.only esquecido esconda o resto da suíte na esteira.
   forbidOnly: isCI,
