@@ -1,6 +1,7 @@
 import { test as base, type Page } from '@playwright/test';
 import { CheckoutPage } from '../pages/checkout-page';
 import { ContactPage } from '../pages/contact-page';
+import { HomePage } from '../pages/home-page';
 import { LoginPage } from '../pages/login-page';
 import { ProductPage } from '../pages/product-page';
 import { createCustomer, getToken, type Credentials } from '../utils/customer';
@@ -14,6 +15,7 @@ type Fixtures = {
   adminToken: string;
   createProduct: (product: NewProduct) => Promise<Product>;
   cartId: string;
+  homePage: HomePage;
   loginPage: LoginPage;
   contactPage: ContactPage;
   customerContactPage: ContactPage;
@@ -60,6 +62,10 @@ export const test = base.extend<Fixtures>({
     const cartId = await createCart(request);
     await use(cartId);
     await deleteCart(request, cartId);
+  },
+
+  homePage: async ({ page }, use) => {
+    await use(new HomePage(page));
   },
 
   loginPage: async ({ page }, use) => {

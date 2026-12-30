@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 export class CheckoutPage {
   readonly proceedButton: Locator;
+  readonly streetInput: Locator;
   readonly paymentMethodSelect: Locator;
   readonly checkPaymentButton: Locator;
   readonly confirmButton: Locator;
@@ -9,6 +10,7 @@ export class CheckoutPage {
 
   constructor(private readonly page: Page) {
     this.proceedButton = page.getByRole('button', { name: 'Proceed to checkout' });
+    this.streetInput = page.getByLabel('Street');
     this.paymentMethodSelect = page.getByLabel('Payment method');
     this.checkPaymentButton = page.getByRole('button', { name: 'Check payment' });
     this.confirmButton = page.getByRole('button', { name: 'Confirm' });

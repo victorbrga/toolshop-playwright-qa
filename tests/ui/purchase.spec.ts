@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Page, Route } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
 import { createAuthHeaders, getToken } from '../../utils/customer';
+import { releaseResponse } from '../../utils/delayed-response';
 import { env } from '../../utils/env';
 import { addToCart, countInvoices, getCartItems } from '../../utils/order';
 
@@ -13,14 +14,6 @@ function trackSentOrders(page: Page) {
     }
   });
   return sentOrders;
-}
-
-async function searchFor(page: Page, term: string) {
-  await page.goto('/');
-  // Antes disso, a resposta da lista inicial pode sobrescrever o resultado da busca.
-  await page.getByRole('heading', { name: 'Combination Pliers' }).waitFor();
-  await page.getByRole('textbox', { name: 'Search' }).fill(term);
-  await page.getByRole('button', { name: 'Search' }).click();
 }
 
 async function getOnlyInvoice(request: APIRequestContext, customerToken: string) {
@@ -169,6 +162,39 @@ test(
   },
 );
 
+test(
+  'CMP-28: checkout aberto sem carrinho avisa que está vazio (BUG-23)',
+  { tag: ['@extended', '@known-defect'] },
+  async ({ page, checkoutPage }) => {
+    await checkoutPage.goto();
+    await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
+
+    await expect(page.getByText('The cart is empty.')).toBeVisible();
+  },
+);
+
+test(
+  'CMP-29: endereço digitado no checkout não é sobrescrito (BUG-24)',
+  { tag: ['@extended', '@known-defect'] },
+  async ({ page, customerProductPage, createProduct, checkoutPage }) => {
+    test.slow();
+    const product = await createProduct({ stock: 10 });
+    await customerProductPage.goto(product.id);
+    await customerProductPage.addToCartButton.click();
+    await expect(customerProductPage.addedToCartMessage).toBeVisible();
+    const delayedProfiles: Route[] = [];
+    await page.route('**/users/me', (route) => void delayedProfiles.push(route));
+
+    await customerProductPage.cartLink.click();
+    await checkoutPage.proceedButton.click();
+    await checkoutPage.proceedButton.click();
+    await checkoutPage.streetInput.fill('Rua digitada pelo cliente');
+    for (const route of delayedProfiles) await releaseResponse(page, route);
+
+    await expect(checkoutPage.streetInput).toHaveValue('Rua digitada pelo cliente');
+  },
+);
+
 test('CMP-11: falha no pagamento não gera pedido', async ({
   page,
   customerPaymentPage,
@@ -228,33 +254,6 @@ test(
     expect(await countInvoices(request, customerToken)).toBe(1);
   },
 );
-
-for (const term of ['saw', 'a'.repeat(40)]) {
-  test(
-    `CMP-09: busca com ${term.length} caracteres é feita`,
-    { tag: '@extended' },
-    async ({ page, request }) => {
-      const response = await request.get(`${env.apiUrl}/products/search`, { params: { q: term } });
-      const { total } = await response.json();
-
-      await searchFor(page, term);
-
-      await expect(page.getByText(`${total} products found for '${term}'`)).toBeVisible();
-    },
-  );
-}
-
-for (const term of ['sa', 'a'.repeat(41)]) {
-  test(
-    `CMP-09: busca com ${term.length} caracteres exibe um aviso (BUG-07)`,
-    { tag: ['@extended', '@known-defect'] },
-    async ({ page }) => {
-      await searchFor(page, term);
-
-      await expect(page.getByRole('alert')).toBeVisible();
-    },
-  );
-}
 
 test(
   'CMP-16: subtotal, desconto e total da tela batem com os preços da API',
