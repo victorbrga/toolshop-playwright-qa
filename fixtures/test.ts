@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 import { CheckoutPage } from '../pages/checkout-page';
 import { ContactPage } from '../pages/contact-page';
 import { HomePage } from '../pages/home-page';
@@ -6,8 +6,9 @@ import { LoginPage } from '../pages/login-page';
 import { ProductPage } from '../pages/product-page';
 import { createCustomer, getToken, type Credentials } from '../utils/customer';
 import { env } from '../utils/env';
-import { addToCart, createCart, deleteCart } from '../utils/order';
+import { addToCart, createCart, deleteCart, placeOrder, type Order } from '../utils/order';
 import { createProduct, deleteProduct, type NewProduct, type Product } from '../utils/product';
+import { signIn } from '../utils/session';
 
 type Fixtures = {
   customer: Credentials;
@@ -15,6 +16,8 @@ type Fixtures = {
   adminToken: string;
   createProduct: (product: NewProduct) => Promise<Product>;
   cartId: string;
+  filledCartId: string;
+  order: Order;
   homePage: HomePage;
   loginPage: LoginPage;
   contactPage: ContactPage;
@@ -24,11 +27,6 @@ type Fixtures = {
   checkoutPage: CheckoutPage;
   customerPaymentPage: CheckoutPage;
 };
-
-/** Entra com o token pronto: o login pela tela já é coberto pelo LOG-01. */
-function signIn(page: Page, token: string) {
-  return page.addInitScript((value) => localStorage.setItem('auth-token', value), token);
-}
 
 export const test = base.extend<Fixtures>({
   customer: async ({ request }, use) => {
@@ -62,6 +60,21 @@ export const test = base.extend<Fixtures>({
     const cartId = await createCart(request);
     await use(cartId);
     await deleteCart(request, cartId);
+  },
+
+  // O mesmo carrinho de `cartId`, com 1 unidade de um produto em estoque.
+  filledCartId: async ({ request, cartId, createProduct }, use) => {
+    const product = await createProduct({ stock: 10 });
+    const response = await addToCart(request, cartId, product.id, 1);
+    expect(response.status(), 'produto no carrinho de teste').toBe(200);
+    await use(cartId);
+  },
+
+  // Pedido feito pelo cliente de `customerToken`.
+  order: async ({ request, customerToken, filledCartId }, use) => {
+    const response = await placeOrder(request, customerToken, filledCartId);
+    expect(response.status(), 'criação do pedido de teste').toBe(201);
+    await use(await response.json());
   },
 
   homePage: async ({ page }, use) => {
@@ -104,20 +117,17 @@ export const test = base.extend<Fixtures>({
 
   // Cliente logado, com 1 produto no carrinho, na etapa de pagamento.
   customerPaymentPage: async (
-    { page, request, customerToken, cartId, createProduct, checkoutPage },
+    { page, customerToken, filledCartId, checkoutPage },
     use,
     testInfo,
   ) => {
     // Preparo longo: perto do limite de 30 s com o Toolshop no Docker.
     testInfo.slow();
-    const product = await createProduct({ stock: 10 });
-    await addToCart(request, cartId, product.id, 1);
     await signIn(page, customerToken);
-    await page.addInitScript((id) => sessionStorage.setItem('cart_id', id), cartId);
-    await checkoutPage.goto();
+    await checkoutPage.gotoWithCart(filledCartId);
     await checkoutPage.goToPayment();
     await use(checkoutPage);
   },
 });
 
-export { expect } from '@playwright/test';
+export { expect };

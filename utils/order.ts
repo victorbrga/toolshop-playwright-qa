@@ -2,6 +2,8 @@ import { expect, type APIRequestContext } from '@playwright/test';
 import { createAuthHeaders } from './customer';
 import { env } from './env';
 
+export type Order = { id: string; invoice_number: string };
+
 // Cidade e estado precisam ser os que a API associa a este CEP.
 const BILLING_ADDRESS = {
   billing_street: 'Autarboulevard',

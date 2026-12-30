@@ -21,6 +21,11 @@ export class CheckoutPage {
     await this.page.goto('/checkout');
   }
 
+  async gotoWithCart(cartId: string) {
+    await this.page.addInitScript((id) => sessionStorage.setItem('cart_id', id), cartId);
+    await this.goto();
+  }
+
   /** Carrinho, login e endereço. O endereço vem do cadastro do cliente. */
   async goToPayment() {
     await this.proceedButton.click();

@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/test';
 import { env } from '../../utils/env';
+import { trackRequests } from '../../utils/track-requests';
 
 test('LOG-01: credenciais válidas levam à área da conta', async ({ page, loginPage }) => {
   await loginPage.login(env.customer);
@@ -31,10 +32,7 @@ test(
   'LOG-05: e-mail com formato inválido não é enviado',
   { tag: '@extended' },
   async ({ page, loginPage }) => {
-    const loginRequests: string[] = [];
-    page.on('request', (request) => {
-      if (request.url().endsWith('/users/login')) loginRequests.push(request.method());
-    });
+    const loginRequests = trackRequests(page, 'POST', '/users/login');
 
     await loginPage.login({ email: 'cliente-sem-arroba', password: 'Qualquer-senha-1!' });
 

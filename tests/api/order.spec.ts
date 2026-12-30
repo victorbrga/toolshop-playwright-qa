@@ -32,27 +32,21 @@ for (const { description, field, value } of [
 
 test('CMP-15: cliente não acessa a fatura de outro cliente', async ({
   request,
-  cartId,
-  createProduct,
   customerToken,
+  order,
 }) => {
-  const product = await createProduct({ stock: 10 });
-  expect((await addToCart(request, cartId, product.id, 1)).status()).toBe(200);
-  const order = await placeOrder(request, customerToken, cartId);
-  expect(order.status()).toBe(201);
-  const invoice = await order.json();
   const otherToken = await getToken(request, await createCustomer(request));
 
-  const asOwner = await request.get(`/invoices/${invoice.id}`, {
+  const asOwner = await request.get(`/invoices/${order.id}`, {
     headers: createAuthHeaders(customerToken),
   });
-  const asOther = await request.get(`/invoices/${invoice.id}`, {
+  const asOther = await request.get(`/invoices/${order.id}`, {
     headers: createAuthHeaders(otherToken),
   });
 
   expect(asOwner.status(), 'dono da fatura').toBe(200);
   expect(asOther.status(), 'outro cliente').toBe(404);
-  expect(await asOther.text()).not.toContain(invoice.invoice_number);
+  expect(await asOther.text()).not.toContain(order.invoice_number);
 });
 
 const PRODUCT = { stock: 10, price: 10.33 };
@@ -99,12 +93,10 @@ test(
 test(
   'CMP-21: um carrinho gera um único pedido (BUG-13)',
   { tag: '@known-defect' },
-  async ({ request, cartId, createProduct, customerToken }) => {
-    const product = await createProduct({ stock: 10 });
-    expect((await addToCart(request, cartId, product.id, 1)).status()).toBe(200);
-
-    expect((await placeOrder(request, customerToken, cartId)).status(), '1ª compra').toBe(201);
-    const secondOrder = await placeOrder(request, customerToken, cartId);
+  async ({ request, filledCartId, customerToken }) => {
+    const firstOrder = await placeOrder(request, customerToken, filledCartId);
+    expect(firstOrder.status(), '1ª compra').toBe(201);
+    const secondOrder = await placeOrder(request, customerToken, filledCartId);
 
     expect([404, 409, 422], '2ª compra do mesmo carrinho').toContain(secondOrder.status());
     expect(await countInvoices(request, customerToken)).toBe(1);
@@ -125,11 +117,8 @@ test(
 test(
   'CMP-26: API recusa pedido com cartão inválido (BUG-21)',
   { tag: '@known-defect' },
-  async ({ request, cartId, createProduct, customerToken }) => {
-    const product = await createProduct({ stock: 10 });
-    expect((await addToCart(request, cartId, product.id, 1)).status()).toBe(200);
-
-    const order = await placeOrder(request, customerToken, cartId, {
+  async ({ request, filledCartId, customerToken }) => {
+    const order = await placeOrder(request, customerToken, filledCartId, {
       payment_method: 'credit-card',
       payment_details: {
         credit_card_number: '1234',
@@ -147,10 +136,8 @@ test(
 test(
   'CMP-27: a fatura não devolve os dados completos do cartão (BUG-22)',
   { tag: '@known-defect' },
-  async ({ request, cartId, createProduct, customerToken }) => {
-    const product = await createProduct({ stock: 10 });
-    await addToCart(request, cartId, product.id, 1);
-    const order = await placeOrder(request, customerToken, cartId, {
+  async ({ request, filledCartId, customerToken }) => {
+    const order = await placeOrder(request, customerToken, filledCartId, {
       payment_method: 'credit-card',
       payment_details: VALID_CARD,
     });

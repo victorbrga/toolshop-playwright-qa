@@ -1,20 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import type { APIRequestContext, Page, Route } from '@playwright/test';
+import type { APIRequestContext, Route } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
 import { createAuthHeaders, getToken } from '../../utils/customer';
 import { releaseResponse } from '../../utils/delayed-response';
 import { env } from '../../utils/env';
 import { addToCart, countInvoices, getCartItems } from '../../utils/order';
-
-function trackSentOrders(page: Page) {
-  const sentOrders: string[] = [];
-  page.on('request', (request) => {
-    if (request.method() === 'POST' && request.url().endsWith('/invoices')) {
-      sentOrders.push(request.url());
-    }
-  });
-  return sentOrders;
-}
+import { trackRequests } from '../../utils/track-requests';
 
 async function getOnlyInvoice(request: APIRequestContext, customerToken: string) {
   const headers = createAuthHeaders(customerToken);
@@ -113,23 +104,24 @@ test('CMP-02: tela impede adicionar produto sem estoque', async ({
 test(
   'CMP-04: tela não avança com carrinho vazio',
   { tag: '@extended' },
-  async ({ page, productPage, createProduct }) => {
+  async ({ page, productPage, checkoutPage, createProduct }) => {
+    const sentOrders = trackRequests(page, 'POST', '/invoices');
     const product = await createProduct({ stock: 10 });
-    const proceedButton = page.getByRole('button', { name: 'Proceed to checkout' });
 
     await test.step('com um item, a tela permite avançar', async () => {
       await productPage.goto(product.id);
       await productPage.addToCartButton.click();
       await expect(productPage.addedToCartMessage).toBeVisible();
       await productPage.cartLink.click();
-      await expect(proceedButton).toBeVisible();
+      await expect(checkoutPage.proceedButton).toBeVisible();
     });
 
     await test.step('sem o item, a tela não permite avançar', async () => {
       // Só CSS encontra este botão: ele não tem papel nem nome acessível (BUG-10).
       await page.getByRole('row', { name: product.name }).locator('.btn-danger').click();
       await expect(page.getByText('The cart is empty.')).toBeVisible();
-      await expect(proceedButton).toBeHidden();
+      await expect(checkoutPage.proceedButton).toBeHidden();
+      expect(sentOrders).toEqual([]);
     });
   },
 );
@@ -140,10 +132,7 @@ test(
   async ({ page, productPage, request }) => {
     // Sem folga, a lentidão do Toolshop esconderia o motivo real da falha.
     test.slow();
-    const createdCarts: string[] = [];
-    page.on('request', (sent) => {
-      if (sent.method() === 'POST' && sent.url().endsWith('/carts')) createdCarts.push(sent.url());
-    });
+    const createdCarts = trackRequests(page, 'POST', '/carts');
     const search = await request.get(`${env.apiUrl}/products/search`, {
       params: { q: 'Combination Pliers' },
     });
@@ -202,7 +191,7 @@ test('CMP-11: falha no pagamento não gera pedido', async ({
   cartId,
   request,
 }) => {
-  const sentOrders = trackSentOrders(page);
+  const sentOrders = trackRequests(page, 'POST', '/invoices');
   // A API de teste nunca recusa um pagamento válido, então a recusa é simulada.
   await page.route('**/payment/check', (route) =>
     route.fulfill({
@@ -248,7 +237,7 @@ test(
   'CMP-13: clique duplo em "Confirm" gera uma só fatura (BUG-13)',
   { tag: ['@extended', '@known-defect'] },
   async ({ page, customerPaymentPage, customerToken, request }) => {
-    const sentOrders = trackSentOrders(page);
+    const sentOrders = trackRequests(page, 'POST', '/invoices');
     await customerPaymentPage.checkPayment();
     await expect(customerPaymentPage.paymentApproved).toBeVisible();
 
@@ -268,9 +257,8 @@ test(
     const rental = await createProduct({ stock: 10, price: 20.1, isRental: true });
     await addToCart(request, cartId, product.id, 3);
     await addToCart(request, cartId, rental.id, 2);
-    await page.addInitScript((id) => sessionStorage.setItem('cart_id', id), cartId);
 
-    await checkoutPage.goto();
+    await checkoutPage.gotoWithCart(cartId);
 
     await expect(page.getByRole('row', { name: product.name })).toContainText('$30.99');
     await expect(page.getByRole('row', { name: rental.name })).toContainText('$40.20');

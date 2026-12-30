@@ -17,8 +17,7 @@ test(
   async ({ page, request, cartId, createProduct, checkoutPage }) => {
     const product = await createProduct({ stock: 10 });
     await addToCart(request, cartId, product.id, 1);
-    await page.addInitScript((id) => sessionStorage.setItem('cart_id', id), cartId);
-    await checkoutPage.goto();
+    await checkoutPage.gotoWithCart(cartId);
     const item = page.getByRole('row', { name: product.name });
     await expect(item).toBeVisible();
 

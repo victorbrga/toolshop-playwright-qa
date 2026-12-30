@@ -1,21 +1,12 @@
-import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
 import { createAuthHeaders } from '../../utils/customer';
 import { env } from '../../utils/env';
+import { signIn } from '../../utils/session';
+import { trackRequests } from '../../utils/track-requests';
 
 const MIN_LENGTH = 50;
 const VALID_MESSAGE = 'Gostaria de saber o prazo de entrega do meu último pedido.';
 const CONFIRMATION = 'Thanks for your message!';
-
-function trackSentMessages(page: Page) {
-  const sentMessages: string[] = [];
-  page.on('request', (request) => {
-    if (request.url().endsWith('/messages') && request.method() === 'POST') {
-      sentMessages.push(request.url());
-    }
-  });
-  return sentMessages;
-}
 
 test('CTT-01: cliente logado envia uma mensagem', async ({
   customerContactPage,
@@ -80,7 +71,7 @@ test(
   'CTT-04: e-mail inválido do visitante é recusado',
   { tag: '@extended' },
   async ({ page, contactPage }) => {
-    const sentMessages = trackSentMessages(page);
+    const sentMessages = trackRequests(page, 'POST', '/messages');
 
     await contactPage.fillVisitor({
       firstName: 'Ana',
@@ -98,7 +89,7 @@ test(
   'CTT-05: anexo que não é .txt é recusado',
   { tag: '@extended' },
   async ({ page, customerContactPage }) => {
-    const sentMessages = trackSentMessages(page);
+    const sentMessages = trackRequests(page, 'POST', '/messages');
 
     await customerContactPage.attachFile('nota.pdf', 'application/pdf');
     await customerContactPage.sendMessage(VALID_MESSAGE);
@@ -112,7 +103,7 @@ test(
   'CTT-06: anexo .txt com conteúdo é recusado',
   { tag: '@extended' },
   async ({ page, customerContactPage }) => {
-    const sentMessages = trackSentMessages(page);
+    const sentMessages = trackRequests(page, 'POST', '/messages');
 
     await customerContactPage.attachFile('nota.txt', 'text/plain', 'conteúdo');
     await customerContactPage.sendMessage(VALID_MESSAGE);
@@ -178,7 +169,7 @@ test(
     });
     const { id } = await response.json();
 
-    await page.addInitScript((token) => localStorage.setItem('auth-token', token), adminToken);
+    await signIn(page, adminToken);
     await page.goto(`/admin/messages/${id}`);
 
     await expect(page.getByText(html)).toBeVisible();
@@ -191,7 +182,7 @@ test(
   'CTT-12: clique duplo em "Send" envia uma só mensagem (BUG-15)',
   { tag: ['@extended', '@known-defect'] },
   async ({ page, customerContactPage, customerToken, request }) => {
-    const sentMessages = trackSentMessages(page);
+    const sentMessages = trackRequests(page, 'POST', '/messages');
 
     await customerContactPage.fillMessage(VALID_MESSAGE);
     await customerContactPage.sendButton.dblclick();
