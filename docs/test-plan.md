@@ -185,7 +185,7 @@ teste confirma também que **nada foi gravado**.
 
 ## 9. Ambiente e dados
 
-- **Ambiente:** Toolshop local em Docker, na versão estável (`sprint5`). O site público foi usado só para exploração.
+- **Ambiente:** Toolshop local em Docker, na versão 2.5 (`sprint5`). O site público foi usado só para exploração.
 - **Dados:** cada teste cria o que precisa pela API e não depende de outro. IDs nunca são fixos no código.
 - **Usuário próprio** para o bloqueio de conta, porque o bloqueio afetaria os outros testes.
 - **Credenciais** em variáveis de ambiente.

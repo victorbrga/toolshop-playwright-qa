@@ -4,8 +4,8 @@ Automação de testes de UI e API do [Toolshop](https://github.com/testsmith-io/
 (Practice Software Testing) com Playwright e TypeScript, rodando contra a aplicação
 em Docker.
 
-> **Status:** em construção. Login e os cenários essenciais de contato estão prontos;
-> a compra é o próximo fluxo (veja o [roadmap](#roadmap)).
+> **Status:** os 70 cenários do [plano de testes](docs/test-plan.md) estão automatizados.
+> O próximo passo é a esteira no GitHub Actions (veja o [roadmap](#roadmap)).
 
 ## Objetivo
 
@@ -25,22 +25,21 @@ de QA:
 - [Node.js 26](https://nodejs.org/) (versão fixada em [`.nvmrc`](.nvmrc))
 - [Docker](https://docs.docker.com/get-docker/) com Docker Compose
 
-## Como subir o Toolshop
+## Como rodar
 
-Os testes rodam contra o Toolshop local, não contra o site público
-(o motivo está no [ADR 0004](docs/decisions/0004-toolshop-in-docker.md)).
-Comandos do [README oficial](https://github.com/testsmith-io/practice-software-testing):
+Com o Docker aberto, na pasta do projeto:
 
 ```bash
-git clone https://github.com/testsmith-io/practice-software-testing.git
-cd practice-software-testing
-docker compose up -d
-docker compose ps -a composer   # repita até aparecer "Exited (0)"
-docker exec -it pst-laravel-api-1 php artisan migrate:fresh --seed
+npm run setup      # instala as dependências e o navegador e cria o .env
+npm run toolshop   # liga a loja, espera ela responder e cria os dados
+npm test           # roda a suíte principal
 ```
 
-O container `composer` instala as dependências da API e pode levar vários minutos na primeira vez. Antes de ele
-terminar, o último comando falha com um erro de `vendor/autoload.php`.
+Na primeira vez, o segundo comando baixa cerca de 420 MB. Cada execução dele recria os dados da loja, e
+`npm run toolshop:stop` desliga tudo e apaga esses dados.
+
+Os testes rodam contra o Toolshop local, na versão 2.5, e não contra o site público
+(o motivo está no [ADR 0004](docs/decisions/0004-toolshop-in-docker.md)).
 
 | Serviço | URL |
 |---|---|
@@ -52,22 +51,10 @@ terminar, o último comando falha com um erro de `vendor/autoload.php`.
 
 | Sintoma | Solução |
 |---|---|
-| A API responde 500 sem mensagem | `docker exec -u root pst-laravel-api-1 chmod -R a+rwX storage` |
-| No Windows, a API fica lenta a cada minuto e os testes estouram o tempo | Desligar a releitura de arquivos do PHP, com os comandos abaixo |
+| `port is already allocated` | Outro programa usa a porta 4200 ou 8091; feche-o e repita `npm run toolshop` |
+| Muito lento em Mac com chip Apple | As imagens do Toolshop são só para Intel/AMD e rodam por emulação |
 
-```bash
-docker exec -u root pst-laravel-api-1 sh -c "echo opcache.validate_timestamps=0 > /usr/local/etc/php/conf.d/zz-local-tests.ini"
-docker kill -s USR2 pst-laravel-api-1   # recarrega o PHP, sem desligar o container
-```
-
-## Como rodar os testes
-
-```bash
-npm ci
-cp .env.example .env
-npx playwright install chromium
-npm test
-```
+**Comandos**
 
 | Comando | O que faz |
 |---|---|
@@ -88,6 +75,7 @@ tests/
 pages/       Page Objects: ações e estados das telas, sem asserções
 fixtures/    o que o Playwright entrega pronto ao teste (tela aberta, cliente novo, token)
 utils/       funções de apoio (criação de cliente pela API, variáveis de ambiente)
+docker/      configuração do servidor web usado pelo Toolshop
 docs/
   test-plan.md    o que é testado, em qual camada e por quê
   exploration.md  exploração da aplicação: riscos, locators e mapa da API
@@ -112,9 +100,9 @@ Veja o [índice de decisões](docs/decisions/README.md).
 - [x] Etapa 0: fundação do repositório
 - [x] Etapa 1: exploração do Toolshop e escolha dos fluxos críticos
 - [x] Etapa 2: configuração do Playwright, lint e typecheck
-- [ ] Etapa 3: primeiros testes de UI
-- [ ] Etapa 4: Page Objects, fixtures e factories de dados
-- [ ] Etapa 5: testes de API e testes híbridos
+- [x] Etapa 3: primeiros testes de UI
+- [x] Etapa 4: Page Objects, fixtures e factories de dados
+- [x] Etapa 5: testes de API e testes híbridos
 - [ ] Etapa 6: esteira no GitHub Actions com o Toolshop em Docker
 - [ ] Etapa 7: observabilidade (relatório publicado)
 - [ ] Etapa 8: IA aplicada a QA, com revisão crítica

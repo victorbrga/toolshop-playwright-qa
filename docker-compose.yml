@@ -1,0 +1,47 @@
+# Toolshop, a loja testada por este projeto. Use `npm run toolshop`.
+name: toolshop
+
+services:
+  database:
+    image: yobasystems/alpine-mariadb:10.6.11
+    environment:
+      # Valores fixos na imagem da API; o banco só existe dentro do Docker.
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: toolshop
+    healthcheck:
+      test: mysqladmin ping -h 127.0.0.1 -u user -proot --silent
+      interval: 2s
+      retries: 60
+
+  api:
+    image: testsmith/practice-software-testing-sprint5-api:2.5
+    environment:
+      DB_HOST: database
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: 0
+    depends_on:
+      database:
+        condition: service_healthy
+
+  web:
+    image: nginx:1.28-alpine
+    ports:
+      - 8091:80
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1/status
+      interval: 2s
+      retries: 60
+
+  ui:
+    image: testsmith/practice-software-testing-sprint5-ui:2.5
+    ports:
+      - 4200:4200
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:4200/ || curl -sf -o /dev/null http://127.0.0.1:4200/
+      interval: 3s
+      retries: 100

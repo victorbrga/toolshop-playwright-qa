@@ -4,6 +4,9 @@
   "private": true,
   "description": "Automação de testes de UI e API do Toolshop com Playwright e TypeScript, rodando em Docker e GitHub Actions.",
   "scripts": {
+    "setup": "npm ci && playwright install chromium && node -e \"const fs = require('fs'); if (!fs.existsSync('.env')) fs.copyFileSync('.env.example', '.env')\"",
+    "toolshop": "docker compose up -d --wait && docker compose exec -T api php artisan migrate:fresh --seed --force",
+    "toolshop:stop": "docker compose down -v",
     "test": "playwright test --grep-invert @known-defect",
     "test:ci": "playwright test --grep-invert \"@known-defect|@extended\"",
     "test:ui": "npm test -- --project=chromium",

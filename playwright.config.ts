@@ -13,7 +13,7 @@ export default defineConfig({
   // Local: 1 worker, porque o Toolshop no Docker atende poucas requisições ao mesmo tempo.
   // No CI, cada job roda num ambiente isolado, então o paralelismo fica livre.
   workers: isCI ? undefined : 1,
-  // No Docker em Windows, a primeira requisição após 60 s é lenta: o PHP relê os arquivos do disco.
+  // A tela do Toolshop roda em modo de desenvolvimento e demora mais que os 5 s padrão para carregar.
   expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
