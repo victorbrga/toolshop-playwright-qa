@@ -1,6 +1,6 @@
 import type { APIRequestContext } from '@playwright/test';
 import { test, expect } from '../../fixtures/test';
-import type { Credentials } from '../../utils/customer';
+import { createAuthHeaders, type Credentials } from '../../utils/customer';
 
 const WRONG_PASSWORD = 'Senha-errada-1!';
 
@@ -33,7 +33,7 @@ for (const route of ['/users/me', '/invoices', '/messages']) {
 }
 
 test('LOG-09: o token deixa de valer após o logout', async ({ request, customerToken }) => {
-  const headers = { Authorization: `Bearer ${customerToken}` };
+  const headers = createAuthHeaders(customerToken);
 
   // Prova que o token funcionava antes. Sem isso, um token quebrado também daria 401 no fim.
   expect((await request.get('/users/me', { headers })).status()).toBe(200);
@@ -42,6 +42,21 @@ test('LOG-09: o token deixa de valer após o logout', async ({ request, customer
 
   expect((await request.get('/users/me', { headers })).status()).toBe(401);
 });
+
+test(
+  'LOG-15: o token encerrado continua inválido depois que um produto é criado (BUG-29)',
+  { tag: ['@extended', '@known-defect'] },
+  async ({ request, customerToken, createProduct }) => {
+    const headers = createAuthHeaders(customerToken);
+    expect((await request.get('/users/logout', { headers })).status()).toBe(200);
+    expect((await request.get('/users/me', { headers })).status(), 'após o logout').toBe(401);
+
+    await createProduct({ stock: 1 });
+
+    const response = await request.get('/users/me', { headers });
+    expect(response.status(), 'após criar um produto').toBe(401);
+  },
+);
 
 test('LOG-10: três senhas erradas bloqueiam a conta', async ({ request, customer }) => {
   const wrongCredentials = { ...customer, password: WRONG_PASSWORD };

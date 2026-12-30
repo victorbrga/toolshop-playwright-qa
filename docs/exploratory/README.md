@@ -53,6 +53,7 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-26 | Buscar antes de a lista inicial carregar mostra a lista inteira como resultado ("141 products found for 'saw'", com 2 corretos) | Média | Automação do CMP-09 |
 | BUG-27 | Um cliente comum altera o status do pedido de **outro** cliente (`PUT /invoices/{id}/status`) | Crítica | Automação do ADM-05 |
 | BUG-28 | A busca devolve 0 resultados quando o termo tem uma palavra de 1 ou 2 letras, mesmo com o nome exato do produto ("M4 Nuts", "Tape Measure 5m") | Média | Automação do HYB-01 |
+| BUG-29 | Um token encerrado no logout **volta a valer** quando um produto é criado, até vencer (5 minutos): a loja limpa todo o cache, inclusive a lista de tokens encerrados. Ocorre com o cache em arquivo, padrão da imagem oficial | Média | Revisão da suíte (ADM-04) |
 
 ## Testes restritos ao ambiente local
 

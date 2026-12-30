@@ -18,7 +18,7 @@ A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 | R1. Vender produto sem estoque ou acima do limite | Alta (defeitos encontrados) | Alto | CMP-02, CMP-03, CMP-07, CMP-08, CMP-25 |
 | R2. Cobrar um valor errado | Alta (defeitos encontrados) | Alto | CMP-01, CMP-19, ADM-06 |
 | R3. Criar pedido duplicado, vazio, órfão ou sem pagamento válido | Alta (defeitos encontrados) | Alto | CMP-10, CMP-11, CMP-20, CMP-21, CMP-22, CMP-26 |
-| R4. Expor dados ou funções de outro usuário | Alta (defeitos encontrados) | Alto | CMP-15, LOG-08, LOG-09, ADM-01 a ADM-04, ADM-06, ADM-07, CMP-27, CTT-14, REG-04 |
+| R4. Expor dados ou funções de outro usuário | Alta (defeitos encontrados) | Alto | CMP-15, LOG-08, LOG-09, ADM-01 a ADM-04, ADM-06, ADM-07, CMP-27, CTT-14, REG-04, LOG-15 |
 | R5. Impedir o cliente de entrar ou facilitar invasão | Média | Alto | LOG-01, LOG-02, LOG-03, LOG-10 |
 | R6. Perder mensagens de clientes sem avisar | Média | Médio | CTT-01, CTT-07, CTT-08 |
 
@@ -55,7 +55,7 @@ produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03
 | Entrega | Conteúdo | API | UI | Híbrido | Total |
 |---|---|---|---|---|---|
 | **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 29 | 10 | 1 | 40 |
-| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 6 | 21 | 3 | 30 |
+| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 7 | 21 | 3 | 31 |
 
 **Só a Entrega 1 roda na esteira** (`npm run test:ci`) e bloqueia o merge: ela cobre os riscos mais altos e mantém a
 resposta rápida em cada pull request. Os testes da Entrega 2 levam a tag `@extended` e rodam localmente, com `npm test`.
@@ -145,6 +145,7 @@ teste confirma também que **nada foi gravado**.
 | LOG-12 | Logout encerra a sessão na tela | Transição de estado | UI | P2 | 2 | "Voltar" no navegador não exibe dados da conta |
 | LOG-13 | Login usando apenas o teclado | EP | UI | P2 | 2 | Login concluído com Tab e Enter |
 | LOG-14 | Login em viewport mobile | EP | UI | P2 | 2 | Mesmo resultado do LOG-01 |
+| LOG-15 | O token encerrado continua inválido depois que um produto é criado `BUG-29` | Transição de estado | API | P2 | 2 | 401 após o logout e também após a criação do produto |
 
 ## 7. Contato
 
