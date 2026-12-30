@@ -4,16 +4,16 @@ export class CheckoutPage {
   readonly proceedButton: Locator;
   readonly streetInput: Locator;
   readonly paymentMethodSelect: Locator;
-  readonly checkPaymentButton: Locator;
   readonly confirmButton: Locator;
+  readonly paymentApproved: Locator;
   readonly orderConfirmation: Locator;
 
   constructor(private readonly page: Page) {
     this.proceedButton = page.getByRole('button', { name: 'Proceed to checkout' });
     this.streetInput = page.getByLabel('Street');
     this.paymentMethodSelect = page.getByLabel('Payment method');
-    this.checkPaymentButton = page.getByRole('button', { name: 'Check payment' });
     this.confirmButton = page.getByRole('button', { name: 'Confirm' });
+    this.paymentApproved = page.getByText('Payment was successful');
     this.orderConfirmation = page.getByText('Thanks for your order!');
   }
 
@@ -28,13 +28,15 @@ export class CheckoutPage {
     await this.proceedButton.click();
   }
 
+  /** O primeiro clique em "Confirm" só valida o pagamento; o segundo fecha o pedido. */
   async checkPayment() {
     await this.paymentMethodSelect.selectOption('Cash on Delivery');
-    await this.checkPaymentButton.click();
+    await this.confirmButton.click();
   }
 
   async payOnDelivery() {
     await this.checkPayment();
+    await this.paymentApproved.waitFor();
     await this.confirmButton.click();
   }
 }

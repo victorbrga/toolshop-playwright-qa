@@ -215,7 +215,11 @@ test('CMP-11: falha no pagamento não gera pedido', async ({
   await customerPaymentPage.checkPayment();
 
   await expect(page.getByText('Payment declined')).toBeVisible();
-  await expect(customerPaymentPage.confirmButton).toBeHidden();
+
+  const secondCheck = page.waitForResponse('**/payment/check');
+  await customerPaymentPage.confirmButton.click();
+  await secondCheck;
+
   expect(sentOrders).toHaveLength(0);
   expect(await countInvoices(request, customerToken)).toBe(0);
   expect(await getCartItems(request, cartId)).toMatchObject([{ quantity: 1 }]);
@@ -226,7 +230,7 @@ test(
   { tag: ['@extended', '@known-defect'] },
   async ({ page, customerPaymentPage, customer, customerToken, cartId, request }) => {
     await customerPaymentPage.checkPayment();
-    await expect(customerPaymentPage.confirmButton).toBeVisible();
+    await expect(customerPaymentPage.paymentApproved).toBeVisible();
     const logout = await request.get(`${env.apiUrl}/users/logout`, {
       headers: createAuthHeaders(customerToken),
     });
@@ -246,6 +250,7 @@ test(
   async ({ page, customerPaymentPage, customerToken, request }) => {
     const sentOrders = trackSentOrders(page);
     await customerPaymentPage.checkPayment();
+    await expect(customerPaymentPage.paymentApproved).toBeVisible();
 
     await customerPaymentPage.confirmButton.dblclick();
 
