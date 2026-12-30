@@ -143,3 +143,27 @@ test(
     expect(await countInvoices(request, customerToken)).toBe(0);
   },
 );
+
+test(
+  'CMP-27: a fatura não devolve os dados completos do cartão (BUG-22)',
+  { tag: '@known-defect' },
+  async ({ request, cartId, createProduct, customerToken }) => {
+    const product = await createProduct({ stock: 10 });
+    await addToCart(request, cartId, product.id, 1);
+    const order = await placeOrder(request, customerToken, cartId, {
+      payment_method: 'credit-card',
+      payment_details: VALID_CARD,
+    });
+    expect(order.status()).toBe(201);
+    const { id } = await order.json();
+
+    const headers = createAuthHeaders(customerToken);
+    const invoice = await request.get(`/invoices/${id}`, { headers });
+
+    expect(invoice.status()).toBe(200);
+    const body = await invoice.text();
+    expect.soft(body, 'número do cartão').not.toContain(VALID_CARD.credit_card_number);
+    // Com as aspas: "123" solto poderia fazer parte de um ID.
+    expect(body, 'CVV').not.toContain(`"${VALID_CARD.cvv}"`);
+  },
+);

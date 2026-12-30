@@ -14,3 +14,18 @@ test(
     }
   },
 );
+
+test(
+  'CMP-31: busca com uma palavra curta do nome encontra o produto (BUG-28)',
+  { tag: ['@extended', '@known-defect'] },
+  async ({ request, createProduct }) => {
+    const product = await createProduct({ stock: 10 });
+    const uniqueCode = product.name.slice(-12);
+    const search = async (q: string) =>
+      (await request.get('/products/search', { params: { q } })).json();
+
+    expect(await search(uniqueCode), 'sem a palavra curta').toMatchObject({ total: 1 });
+
+    expect(await search(`de ${uniqueCode}`), 'com a palavra curta').toMatchObject({ total: 1 });
+  },
+);
