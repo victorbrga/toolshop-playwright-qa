@@ -14,6 +14,7 @@ node_modules/
 # Artefatos do Allure
 /allure-results/
 /allure-report/
+/history.jsonl
 
 # Variáveis de ambiente (o modelo versionado é o .env.example)
 .env

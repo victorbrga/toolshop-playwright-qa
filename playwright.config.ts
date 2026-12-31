@@ -16,7 +16,12 @@ export default defineConfig({
   workers: 1,
   // A tela do Toolshop roda em modo de desenvolvimento e demora mais que os 5 s padrão para carregar.
   expect: { timeout: 10_000 },
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    // Só na esteira: o Allure mostra a evolução entre execuções, e no PC não há histórico.
+    ...(isCI ? [['allure-playwright'] as const] : []),
+  ],
   use: {
     trace: isCI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',

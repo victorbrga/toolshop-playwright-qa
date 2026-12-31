@@ -27,6 +27,8 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
+    "allure": "^3.34.1",
+    "allure-playwright": "^3.17.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-playwright": "^2.12.3",

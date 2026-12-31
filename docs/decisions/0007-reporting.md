@@ -1,6 +1,6 @@
 # ADR 0007: Relatório HTML nativo e Allure para histórico
 
-- Status: Proposto (o Allure entra na Etapa 7)
+- Status: Aceito
 - Data: 2026-12-26
 
 ## Contexto
@@ -22,4 +22,5 @@ Pages, para o histórico entre execuções, quando a esteira estiver estável.
 ## Consequências
 - Investigação de falhas disponível desde o primeiro teste.
 - Dois relatórios com papéis distintos: HTML para depurar, Allure para acompanhar.
-- O histórico precisa ser preservado entre as execuções da esteira.
+- O histórico fica no próprio site publicado: cada execução baixa o arquivo da anterior e
+  acrescenta o seu resultado. Assim, a esteira não precisa de permissão de escrita no código.
