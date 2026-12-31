@@ -4,9 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Na main, cada commit mantém o próprio resultado.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint-and-typecheck:
@@ -23,3 +29,31 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+
+  tests:
+    name: Testes de API e UI
+    needs: lint-and-typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependências e navegador
+        run: npm run setup && npx playwright install-deps chromium
+      - name: Ligar o Toolshop
+        run: npm run toolshop
+      - name: Rodar a suíte principal
+        run: npm run test:ci
+      - name: Guardar o relatório
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+      - name: Mostrar os logs do Toolshop
+        if: failure()
+        run: docker compose logs --tail=200

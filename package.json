@@ -8,7 +8,7 @@
     "toolshop": "docker compose up -d --wait && docker compose exec -T api php artisan migrate:fresh --seed --force",
     "toolshop:stop": "docker compose down -v",
     "test": "playwright test --grep-invert @known-defect",
-    "test:ci": "playwright test --grep-invert \"@known-defect|@extended\"",
+    "test:ci": "npm test -- --fail-on-flaky-tests",
     "test:ui": "npm test -- --project=chromium",
     "test:api": "npm test -- --project=api",
     "test:headed": "npm test -- --headed",

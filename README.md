@@ -62,7 +62,7 @@ Os testes rodam contra o Toolshop local, na versão 2.5, e não contra o site p�
 | Comando | O que faz |
 |---|---|
 | `npm test` | Suíte principal: todos os testes, menos os de defeitos conhecidos |
-| `npm run test:ci` | Só os cenários mais críticos (Entrega 1 do [plano](docs/test-plan.md)) |
+| `npm run test:ci` | O comando da esteira: a suíte principal, que também reprova testes instáveis |
 | `npm run test:defects` | Testes dos defeitos conhecidos do Toolshop, que **falham de propósito** até a correção |
 | `npm run test:ui` | Só os testes de interface |
 | `npm run test:api` | Só os testes de API, sem navegador |
