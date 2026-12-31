@@ -5,6 +5,23 @@
 This plan defines what is tested in Toolshop, at which layer, with which priority, and which result proves the behavior is
 correct. The scenarios came from the [exploration](exploration.md) and the [exploratory sessions](bugs.md#sessions).
 
+## How to read this plan
+
+| Abbreviation or term | Meaning |
+|---|---|
+| CMP, LOG, CTT, ADM, REG, HYB, PRF, ACC | Scenario prefix: purchase, login, contact, administration, sign-up, hybrid, profile and accessibility |
+| BUG-xx | Defect found in the store, described in [bugs.md](bugs.md) |
+| P1 and P2 | Priority. P1 causes financial loss, exposes data or blocks a critical flow; P2 hurts the customer with a smaller impact |
+| Delivery 1 and 2 | Essential (the P1 scenarios and the negative cases of the critical flows) and Expansion (the other P2 scenarios) |
+| UI, API and Hybrid | The layer that verifies the scenario: the screen, the API, or both together |
+| EP | Equivalence partitioning: inputs that should behave the same form a group, and one value from each group is tested |
+| BVA | Boundary value analysis: testing at the limits, such as 99 and 100 |
+| Decision table | Combinations of conditions and the result of each one |
+| State transition | Testing the passage between states, such as cart → order |
+| Mutation | Breaking a rule on purpose to check that the test fails |
+| Oracle | What proves the result is correct, not only that the page loaded |
+| KLM | Time model for manual tasks, used in the estimate in section 12 |
+
 ## 1. Goal
 
 Give confidence to change the store without breaking what keeps the business running: **selling and charging correctly**,

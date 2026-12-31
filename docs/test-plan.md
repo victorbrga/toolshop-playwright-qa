@@ -6,6 +6,23 @@ Este plano define o que é testado no Toolshop, em qual camada, com qual priorid
 comportamento está correto. Os cenários nasceram da [exploração](exploration.md) e das
 [sessões exploratórias](bugs.md).
 
+## Como ler este plano
+
+| Sigla ou termo | Significado |
+|---|---|
+| CMP, LOG, CTT, ADM, REG, HYB, PRF, ACC | Prefixo do cenário: compra, login, contato, administração, cadastro, híbrido, perfil e acessibilidade |
+| BUG-xx | Defeito encontrado na loja, descrito em [bugs.md](bugs.md) |
+| P1 e P2 | Prioridade. P1 causa prejuízo, expõe dados ou impede um fluxo crítico; P2 atrapalha o cliente com impacto menor |
+| Entrega 1 e 2 | Essencial (os P1 e os negativos dos fluxos críticos) e Expansão (os demais P2) |
+| UI, API e Híbrido | Camada que verifica o cenário: a tela, a API, ou as duas juntas |
+| EP | Partição de equivalência: entradas que devem se comportar igual formam um grupo, e um valor de cada grupo é testado |
+| BVA | Análise de valor limite: testar nos limites, como 99 e 100 |
+| Tabela de decisão | Combinações de condições e o resultado de cada uma |
+| Transição de estado | Testar a passagem entre estados, como carrinho → pedido |
+| Mutação | Quebrar uma regra de propósito para ver se o teste falha |
+| Oráculo | O que prova que o resultado está certo, e não só que a página carregou |
+| KLM | Modelo de tempo para tarefas manuais, usado na estimativa da seção 12 |
+
 ## 1. Objetivo
 
 Dar confiança para mudar a loja sem quebrar o que sustenta o negócio: **vender e cobrar certo**, **proteger contas e

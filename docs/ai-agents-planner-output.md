@@ -2,8 +2,8 @@
 
 [English version](en/ai-agents-planner-output.md)
 
-> Saída original do agente **planner**, mantida sem edição a partir da linha abaixo. A análise está em
-> [ai-agents.md](ai-agents.md). O plano oficial do projeto é o [test-plan.md](test-plan.md).
+> Saída do agente **planner**, com trechos em português misturados ao inglês. A análise está em
+> [ai-agents.md](ai-agents.md). O plano oficial do projeto é o [test-plan.md](test-plan.md). A versão em inglês traduz os trechos em português.
 
 ---
 
