@@ -25,7 +25,7 @@ pessoa entenda **por que** o projeto é como é, sem depender da memória de que
 | [0007](0007-reporting.md) | Relatório HTML nativo e Allure para histórico | Aceito |
 | [0008](0008-github-actions.md) | GitHub Actions como CI/CD | Aceito |
 | [0009](0009-playwright-mcp.md) | Playwright MCP em desenvolvimento | Proposto |
-| [0010](0010-test-agents.md) | Test Agents do Playwright | Proposto |
+| [0010](0010-test-agents.md) | Test Agents do Playwright | Aceito |
 | [0011](0011-applitools.md) | Applitools para testes visuais | Descartado |
 
 ## Modelo
