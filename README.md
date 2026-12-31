@@ -1,33 +1,46 @@
-# toolshop-playwright-qa
+# Toolshop QA: testes de API e UI com Playwright e TypeScript
 
-Automação de testes de UI e API do [Toolshop](https://github.com/testsmith-io/practice-software-testing)
-(Practice Software Testing) com Playwright e TypeScript, rodando contra a aplicação
-em Docker.
+[![Esteira](https://github.com/victorbrga/toolshop-playwright-qa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/victorbrga/toolshop-playwright-qa/actions/workflows/ci.yml)
+[![Relatório](https://img.shields.io/badge/relat%C3%B3rio-Allure-blue)](https://victorbrga.github.io/toolshop-playwright-qa/)
 
-> **Status:** os 73 cenários do [plano de testes](docs/test-plan.md) estão automatizados.
-> O próximo passo é a esteira no GitHub Actions (veja o [roadmap](#roadmap)).
+**A tela disse que deu certo. Deu mesmo?** Este projeto testa o [Toolshop](https://github.com/testsmith-io/practice-software-testing),
+uma loja virtual de treino, e confere se cada compra, login e cadastro aconteceu de verdade, e não só na mensagem da tela.
 
-## Objetivo
+| 73 cenários | 30 defeitos encontrados | Menos de 1 minuto | Sem IA na esteira |
+|:---:|:---:|:---:|:---:|
+| priorizados por risco | 4 críticos e 10 altos | para rodar a suíte principal na esteira | só código decide se passou |
 
-Construir uma suíte de testes pequena, legível e confiável, seguindo boas práticas
-de QA:
+## Defeitos encontrados
 
-- **Pirâmide de testes:** muitos testes de API, poucos testes de UI cobrindo os
-  fluxos críticos e testes híbridos (API prepara o estado, UI valida).
-- **Testes independentes:** cada teste cria os próprios dados e roda em qualquer ordem.
-- **Estabilidade:** locators por papel e texto visível, asserções web-first e
-  nenhum sleep fixo.
-- **Esteira determinística:** o pipeline passa ou falha só por código. Ferramentas
-  de IA apoiam o desenvolvimento, mas nunca estão no caminho crítico.
+| Defeito | Severidade | Teste |
+|---|:---:|:---:|
+| Qualquer pessoa altera o preço de um produto, **sem login** (BUG-18) | Crítica | ADM-06 |
+| A loja vende produto **sem estoque** e gera a fatura (BUG-01) | Crítica | CMP-03 |
+| O mesmo carrinho pode ser **comprado mais de uma vez** (BUG-13) | Crítica | CMP-21 |
+| Um cliente altera o status do pedido **de outro cliente** (BUG-27) | Crítica | ADM-07 |
+| A consulta da fatura devolve o **número completo do cartão e o CVV** (BUG-22) | Alta | CMP-27 |
+| A tela confirma que salvou o perfil, mas **apaga o número do endereço** (BUG-30) | Alta | PRF-02 |
 
-## Pré-requisitos
+Veja a [lista completa](docs/exploratory/README.md#defeitos-encontrados). A versão testada não é a que o Toolshop oferece com
+defeitos propositais.
 
-- [Node.js 26](https://nodejs.org/) (versão fixada em [`.nvmrc`](.nvmrc))
-- [Docker](https://docs.docker.com/get-docker/) com Docker Compose
+Os testes desses defeitos descrevem o comportamento correto, então **falham até a correção**. Eles rodam em uma execução
+separada, para que um vermelho na suíte principal indique sempre um problema novo.
+
+## Prova de que os testes detectam falhas
+
+Um teste que passa só tem valor se falhar quando a regra quebra. Por isso, regras foram quebradas de propósito
+(mutação manual), e o teste precisava ficar vermelho:
+
+| Regra quebrada | Resultado |
+|---|---|
+| A tela mostra o erro, mas troca a senha mesmo assim | PRF-01 falha ao conseguir entrar com a senha nova |
+| A API confirma a mensagem de contato, mas não grava | CTT-01 falha ao procurar a mensagem pela API |
+| O logout não encerra o token | LOG-09 falha ao usar o token antigo |
 
 ## Como rodar
 
-Com o Docker aberto, na pasta do projeto:
+Você precisa do [Node.js 26](https://nodejs.org/) e do [Docker](https://docs.docker.com/get-docker/) aberto.
 
 ```bash
 npm run setup      # instala as dependências e o navegador e cria o .env
@@ -47,17 +60,8 @@ Os testes rodam contra o Toolshop local, na versão 2.5, e não contra o site p�
 | API | http://localhost:8091 |
 | Swagger | http://localhost:8091/api/documentation |
 
-**Problemas comuns**
-
-| Sintoma | Solução |
-|---|---|
-| `port is already allocated` | Outro programa usa a porta 4200 ou 8091; feche-o e repita `npm run toolshop` |
-| `O Toolshop não respondeu` | A loja está desligada; rode `npm run toolshop` |
-| Navegador não abre no Linux (`missing dependencies`) | Rode `npx playwright install-deps chromium` |
-| Testes que criam clientes demoram ou falham sem internet | O cadastro da loja consulta um serviço externo de senhas vazadas; conecte-se e repita |
-| Muito lento em Mac com chip Apple | As imagens do Toolshop são só para Intel/AMD e rodam por emulação |
-
-**Comandos**
+<details>
+<summary><strong>Todos os comandos</strong></summary>
 
 | Comando | O que faz |
 |---|---|
@@ -69,44 +73,60 @@ Os testes rodam contra o Toolshop local, na versão 2.5, e não contra o site p�
 | `npm run report` | Abre o último relatório HTML |
 | `npm run lint` e `npm run typecheck` | Verificações de código, sem rodar os testes |
 
+</details>
+
+<details>
+<summary><strong>Problemas comuns</strong></summary>
+
+| Sintoma | Solução |
+|---|---|
+| `port is already allocated` | Outro programa usa a porta 4200 ou 8091; feche-o e repita `npm run toolshop` |
+| `O Toolshop não respondeu` | A loja está desligada; rode `npm run toolshop` |
+| Navegador não abre no Linux (`missing dependencies`) | Rode `npx playwright install-deps chromium` |
+| Testes que criam clientes demoram ou falham sem internet | O cadastro da loja consulta um serviço externo de senhas vazadas; conecte-se e repita |
+| Muito lento em Mac com chip Apple | As imagens do Toolshop são só para Intel/AMD e rodam por emulação |
+
+</details>
+
+## Estratégia
+
+- **Risco primeiro.** Compra, login e contato são os fluxos críticos, com caminho feliz, erros, limites e segurança.
+- **Cada regra na camada mais barata.** Regras e permissões são testadas pela API; a tela entra quando o risco está nela.
+- **Testes independentes.** Cada um cria os dados que altera e pode rodar em qualquer ordem.
+- **Resultado comprovado.** A mensagem de sucesso não basta: o teste confere se o dado foi gravado.
+- **Sem espera fixa.** Os testes esperam o elemento ou a resposta, e usam locators por papel e texto visível.
+
+O [plano de testes](docs/test-plan.md) traz os cenários, a técnica usada em cada um e o que ficou de fora, com o motivo.
+
+## Esteira
+
+Cada pull request passa por lint, verificação de tipos e pela suíte principal, com a loja em Docker. Um teste que só passa na
+repetição reprova a execução. Na `main`, o [relatório Allure](https://victorbrga.github.io/toolshop-playwright-qa/) é
+publicado com o histórico.
+
+## Uso de IA
+
+Os Test Agents do Playwright foram usados em um fluxo, a página de perfil, com revisão de cada resultado. A
+[análise](docs/ai-agents.md) mostra o que a IA acertou, o que precisou de correção e quando vale usar.
+
 ## Estrutura
 
 ```text
 tests/
-  ui/        testes de interface (fluxos críticos)
-  api/       testes de API (contrato, status e erros)
+  ui/        testes de interface
+  api/       testes de API
 pages/       Page Objects: ações e estados das telas, sem asserções
-fixtures/    o que o Playwright entrega pronto ao teste (tela aberta, cliente novo, token)
-utils/       funções de apoio (criação de cliente pela API, variáveis de ambiente)
+fixtures/    o que cada teste recebe pronto (tela aberta, cliente novo, token)
+utils/       funções de apoio (criação de dados pela API, variáveis de ambiente)
 docker/      configuração do servidor web usado pelo Toolshop
-docs/
-  test-plan.md    o que é testado, em qual camada e por quê
-  exploration.md  exploração da aplicação: riscos, locators e mapa da API
-  exploratory/    sessões exploratórias (charters) e defeitos encontrados
-  decisions/      ADRs com as decisões de arquitetura
+docs/        plano de testes, exploração, uso de IA e decisões
 ```
 
-## Plano de testes
+O código está em inglês; os nomes dos testes e a documentação, em português.
+As escolhas de arquitetura estão nos [registros de decisão](docs/decisions/README.md), com contexto e alternativas.
 
-Os cenários foram priorizados por risco e distribuídos pela pirâmide. Cada fluxo crítico (compra, login e
-contato) tem happy path, cenários negativos, valores limite, segurança e concorrência, com técnica de teste e
-oráculo explícitos. Regras de negócio e autorização são testadas pela API.
-Veja o [plano de testes](docs/test-plan.md) e os [defeitos encontrados na exploração](docs/exploratory/README.md).
+## Limitações
 
-## Decisões de arquitetura
-
-Cada escolha importante tem um ADR curto com contexto, alternativas e consequências.
-Veja o [índice de decisões](docs/decisions/README.md).
-
-## Roadmap
-
-- [x] Etapa 0: fundação do repositório
-- [x] Etapa 1: exploração do Toolshop e escolha dos fluxos críticos
-- [x] Etapa 2: configuração do Playwright, lint e typecheck
-- [x] Etapa 3: primeiros testes de UI
-- [x] Etapa 4: Page Objects, fixtures e factories de dados
-- [x] Etapa 5: testes de API e testes híbridos
-- [ ] Etapa 6: esteira no GitHub Actions com o Toolshop em Docker
-- [ ] Etapa 7: observabilidade (relatório publicado)
-- [ ] Etapa 8: IA aplicada a QA, com revisão crítica
-- [ ] Etapa 9: revisão final
+- Só o Chromium é testado: o risco está nas regras de negócio, e não na renderização.
+- Os testes rodam um por vez, porque criar um produto limpa o cache da loja e pode derrubar a sessão de outro teste.
+- Performance e carga estão fora do escopo.
