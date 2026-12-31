@@ -26,7 +26,7 @@ A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 ## 3. Escopo
 
 **Fluxos críticos:** compra, login e sessão, contato.
-**Apoio, pela API:** autorização da área administrativa e regras de cadastro.
+**Apoio:** autorização da área administrativa e regras de cadastro, pela API, e perfil do cliente, pela tela.
 
 | Fora do escopo | Motivo |
 |---|---|
@@ -36,7 +36,8 @@ A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 | Cadastro pela tela | As regras são verificadas pela API, com menor custo |
 | Filtros, ordenação, favoritos, idioma e chat | Baixo impacto na receita e na segurança |
 | Ordem das mudanças de status do pedido | A API aceita qualquer troca entre status válidos e não há regra documentada para usar como referência |
-| XSS na busca e injeção no login | A proteção é do Angular e do Laravel; o esforço vai para as regras da própria loja |
+| XSS na busca (CMP-14) e injeção no login (LOG-11) | A proteção é do Angular e do Laravel; o esforço vai para as regras da própria loja. Os números não foram reaproveitados |
+| Desconto ecológico de 5%, dado quando mais da metade dos itens tem nota de CO₂ A ou B | A regra foi encontrada no código da loja, sem documentação para usar como referência; o CMP-19 usa produtos fora dela, para medir só os 15% |
 
 ## 4. Estratégia
 
@@ -51,7 +52,10 @@ A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 Cada regra é testada na camada mais baixa que consegue prová-la. A tela entra quando o risco está nela: o bloqueio de
 produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03), então os dois são testados.
 
-### 4.2 Entregas
+### 4.2 Prioridades e entregas
+
+**P1** é o que causa prejuízo, expõe dados ou impede um fluxo crítico. **P2** é o que atrapalha o cliente, mas tem impacto menor
+ou outro caminho.
 
 | Entrega | Conteúdo | API | UI | Híbrido | Total |
 |---|---|---|---|---|---|
@@ -190,7 +194,8 @@ teste confirma também que **nada foi gravado**.
 ## 9. Ambiente e dados
 
 - **Ambiente:** Toolshop local em Docker, na versão 2.5 (`sprint5`). O site público foi usado só para exploração.
-- **Dados:** cada teste cria o que precisa pela API e não depende de outro. IDs nunca são fixos no código.
+- **Dados:** cada teste cria, pela API, os dados que altera e não depende de outro. Alguns só leem contas e produtos que já vêm
+  com a loja. IDs nunca são fixos no código.
 - **Usuário próprio** para o bloqueio de conta, porque o bloqueio afetaria os outros testes.
 - **Credenciais** em variáveis de ambiente.
 
@@ -224,10 +229,54 @@ Um teste instável (flaky) passa e falha sem mudança no código, e tira a credi
 | **Acompanhar** | Histórico entre execuções no relatório Allure |
 | **Provar que o teste detecta falhas** | Mutação manual: uma regra é quebrada de propósito, e o teste P1 precisa falhar |
 
+### Mutações registradas
+
+Nos testes que passam, uma regra da loja foi quebrada e o teste precisava falhar:
+
+| Teste | O que foi quebrado |
+|---|---|
+| LOG-01 | O login passa a responder 401; o cadastro devolve outro nome |
+| LOG-02 | A API aceita a senha errada |
+| LOG-03 | A mensagem muda quando o e-mail não existe |
+| LOG-08 | A rota de faturas deixa de exigir login |
+| LOG-09 | O logout não encerra o token |
+| LOG-10 | O bloqueio passa a exigir quatro erros |
+| CTT-01 | A API responde sucesso sem gravar a mensagem |
+| CTT-05 e CTT-06 | A validação do anexo é removida |
+| CTT-08 e CTT-09 | Os limites mudam em um caractere: mínimo 49 e 51, máximo 251 |
+| CTT-10 | Os acentos do nome se perdem |
+| CTT-11 | O HTML da mensagem é interpretado pela página |
+| ADM-04 | A lista de faturas deixa de filtrar por cliente |
+| PRF-01 | A tela recusa a troca, mas a senha muda |
+
+Nos testes que demonstram defeitos, a prova é a inversa: com o defeito corrigido temporariamente, o teste precisava passar. Foi
+feita, entre outros, em CMP-03, CMP-08, CMP-20 a CMP-22, CMP-24, CMP-25, CMP-27 a CMP-30, CTT-07, CTT-12 a CTT-14, ADM-06,
+ADM-07, LOG-15, ACC-01 e PRF-02.
+
+### Custo de repetir a suíte na mão
+
+É uma **estimativa**, e não uma medição. As quantidades foram contadas em uma execução da suíte principal (65 testes); os
+segundos por ação são suposições.
+
+| Ação | Quantidade | Tempo suposto | Total |
+|---|---|---|---|
+| Ação na tela (clicar, preencher, navegar) | 144 | 5 s | 12 min |
+| Conferência de um resultado | 172 | 5 s | 14 min |
+| Requisição à API, com a coleção já pronta no Postman | 159 a 260 | 30 s | 80 a 130 min |
+| **Uma rodada** | | | **1h45 a 2h35** |
+
+O menor valor reaproveita contas e produtos entre os testes; o maior cria dados novos para cada um, como a suíte faz. Os 5
+segundos por ação na tela são próximos do modelo KLM (*Keystroke-Level Model*, de Card, Moran e Newell), que soma o tempo de
+pensar, apontar, clicar e digitar. O item que mais pesa é o da API: com 15 segundos por requisição, a menor estimativa cai para
+cerca de 1h05.
+
+Na esteira, a mesma suíte leva de 30 a 46 segundos. A conta não inclui o tempo de escrever e manter os testes, que é o custo da
+automação. O ganho aparece na repetição.
+
 ## 12. Rastreabilidade e relatório
 
-O ID do cenário abre o nome do teste. As etapas usam `test.step` em linguagem de negócio, então o relatório mostra em
-que ponto da jornada houve a falha:
+O ID do cenário abre o nome do teste. Nas jornadas longas (CMP-01 e CMP-04), as etapas usam `test.step` em linguagem de
+negócio, então o relatório mostra em que ponto houve a falha:
 
 ```ts
 test('CMP-01: cliente logado conclui uma compra', async ({ page }) => {

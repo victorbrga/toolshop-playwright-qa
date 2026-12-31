@@ -14,7 +14,7 @@ uma loja virtual de treino, e confere se cada compra, login e cadastro aconteceu
 
 | 73 cenários | 30 defeitos encontrados | Menos de 1 minuto | Sem IA na esteira |
 |:---:|:---:|:---:|:---:|
-| priorizados por risco | 4 críticos e 10 altos | para rodar a suíte principal na esteira | só código decide se passou |
+| priorizados por risco | 4 críticos e 10 altos | por rodada na esteira; na mão, cerca de 2 horas ([estimativa](docs/test-plan.md#custo-de-repetir-a-suíte-na-mão)) | só código decide se passou |
 
 [![Esteira](https://img.shields.io/github/actions/workflow/status/victorbrga/toolshop-playwright-qa/ci.yml?branch=main&style=for-the-badge&label=esteira)](https://github.com/victorbrga/toolshop-playwright-qa/actions/workflows/ci.yml)
 [![Ver o relatório dos testes](https://img.shields.io/badge/ver%20o%20relat%C3%B3rio%20dos%20testes-Allure-blue?style=for-the-badge)](https://victorbrga.github.io/toolshop-playwright-qa/)

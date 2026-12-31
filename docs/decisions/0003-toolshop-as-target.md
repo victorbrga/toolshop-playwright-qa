@@ -1,7 +1,7 @@
 # ADR 0003: Toolshop como aplicação alvo
 
 - Status: Aceito
-- Data: 2026-12-26
+- Data: 2026-12-26 (atualizado em 2026-12-31: uso da versão com bugs)
 
 ## Contexto
 Um projeto de portfólio precisa de uma aplicação realista para testar, com UI,
@@ -19,7 +19,8 @@ Testar o Toolshop (Practice Software Testing), do repositório oficial
 ## Consequências
 - API REST com Swagger, que serve como fonte do contrato nos testes de API.
 - Usuários de teste e massa de dados criados pelo seed do banco.
-- Versões por sprint, incluindo uma com bugs (`sprint5-with-bugs`), que
-  permite verificar se os testes realmente detectam falhas.
+- A versão com bugs propositais (`sprint5-with-bugs`) não é usada: ela tem outra estrutura de
+  telas e de API, e os testes falhariam por isso, e não pelos bugs. A detecção de falhas é provada
+  com mutação manual.
 - O projeto depende da evolução do repositório oficial. A versão usada fica
   fixada (ver ADR 0004).

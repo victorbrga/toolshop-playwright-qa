@@ -43,10 +43,10 @@ segurança, concorrência e acessibilidade) está nas [sessões exploratórias](
 ### Instáveis ou ambíguos
 | Elemento | Problema | Alternativa |
 |---|---|---|
-| Lixeira do item no carrinho | Sem nome acessível | `getByTestId` |
-| "Mostrar senha" | Botão sem nome acessível | `getByTestId` |
+| Lixeira do item no carrinho | Sem nome acessível | Atributo `data-test` |
+| "Mostrar senha" | Botão sem nome acessível | Atributo `data-test` |
 | "Sign out" (admin) | Texto sem papel de botão ou link | `getByText('Sign out')` |
-| "Check payment" e "Confirm" | Mesmo `data-test="finish"` | `getByRole('button', { name: ... })` |
+| "Confirm" no pagamento | O primeiro clique valida o pagamento; o segundo fecha o pedido | `getByRole('button', { name: 'Confirm' })`, com a mensagem de pagamento conferida entre os cliques |
 | Links "Edit" na tabela de pedidos | Vários com o mesmo nome | Filtrar pela linha: `getByRole('row').filter({ hasText })` |
 | IDs de produto e número da fatura | Gerados a cada execução (`01MAREZ…`, `INV-…`) | Asserção por padrão (`/INV-\d+/`) |
 

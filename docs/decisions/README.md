@@ -8,8 +8,8 @@ pessoa entenda **por que** o projeto é como é, sem depender da memória de que
 
 - Um arquivo por decisão, numerado em sequência (`0001-...md`).
 - Curto: se passar de uma página, provavelmente são duas decisões.
-- Um ADR aceito não é reescrito. Se a decisão mudar, crie um novo ADR que o
-  **substitui** e marque o antigo como `Substituído por ADR-XXXX`.
+- Se a decisão for trocada, crie um novo ADR que **substitui** o antigo e marque-o como
+  `Substituído por ADR-XXXX`. Ajustes que mantêm a decisão são feitos no próprio ADR, com a data.
 - Status possíveis: `Proposto`, `Aceito`, `Substituído`, `Descartado`.
 
 ## Índice
@@ -24,7 +24,7 @@ pessoa entenda **por que** o projeto é como é, sem depender da memória de que
 | [0006](0006-eslint-prettier.md) | ESLint com `eslint-plugin-playwright` e Prettier | Aceito |
 | [0007](0007-reporting.md) | Relatório HTML nativo e Allure para histórico | Aceito |
 | [0008](0008-github-actions.md) | GitHub Actions como CI/CD | Aceito |
-| [0009](0009-playwright-mcp.md) | Playwright MCP em desenvolvimento | Proposto |
+| [0009](0009-playwright-mcp.md) | Playwright MCP em desenvolvimento | Aceito |
 | [0010](0010-test-agents.md) | Test Agents do Playwright | Aceito |
 | [0011](0011-applitools.md) | Applitools para testes visuais | Descartado |
 

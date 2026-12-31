@@ -1,10 +1,10 @@
 # ADR 0002: @playwright/test como framework de testes
 
 - Status: Aceito
-- Data: 2026-12-26
+- Data: 2026-12-26 (atualizado em 2026-12-31: navegadores)
 
 ## Contexto
-O projeto cobre UI e API e roda em vários navegadores. Precisamos de runner,
+O projeto cobre UI e API. Precisamos de runner,
 asserções, paralelismo, fixtures e diagnóstico de falhas (trace) sem montar
 tudo com bibliotecas separadas.
 
@@ -22,5 +22,7 @@ biblioteca de asserções e cliente HTTP para os testes de API (`request`).
 ## Consequências
 - Um único framework para UI e API, com fixtures e asserções web-first.
 - Trace Viewer disponível para analisar falhas do CI.
+- A suíte roda no Chromium; outros navegadores podem entrar pela configuração, sem trocar
+  de ferramenta.
 - Alguns conceitos mudam para quem vem do Cypress (async/await explícito,
   locators em vez de comandos encadeados).

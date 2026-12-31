@@ -1,6 +1,6 @@
 # ADR 0009: Playwright MCP em desenvolvimento
 
-- Status: Proposto (adoção na Etapa 1)
+- Status: Aceito
 - Data: 2026-12-26
 
 ## Contexto
