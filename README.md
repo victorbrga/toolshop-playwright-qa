@@ -126,8 +126,3 @@ docs/        plano de testes, exploração, uso de IA e decisões
 - [Plano de testes](docs/test-plan.md): cenários, prioridades e o que ficou de fora, com o motivo
 - [Defeitos e sessões exploratórias](docs/exploratory/README.md)
 - [Decisões de arquitetura](docs/decisions/README.md): contexto e alternativas de cada escolha
-
-## Direitos autorais
-
-© 2026 victorbrga. Todos os direitos reservados. O código está público para leitura e avaliação; cópia, alteração e uso comercial
-não são permitidos sem autorização. Ferramentas e arquivos de terceiros seguem as próprias licenças.
