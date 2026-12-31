@@ -5,6 +5,12 @@
       "command": "npx",
       "args": ["@playwright/mcp@latest", "--isolated"],
       "env": {}
+    },
+    "playwright-test": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["playwright", "run-test-mcp-server"],
+      "env": {}
     }
   }
 }

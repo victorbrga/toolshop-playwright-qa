@@ -1,6 +1,6 @@
 # ADR 0010: Test Agents do Playwright
 
-- Status: Proposto (avaliação opcional na Etapa 8a)
+- Status: Aceito
 - Data: 2026-12-26
 
 ## Contexto

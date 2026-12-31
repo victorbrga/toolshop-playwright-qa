@@ -23,6 +23,7 @@ export default defineConfig({
     ...(isCI ? [['allure-playwright'] as const] : []),
   ],
   use: {
+    actionTimeout: 15_000,
     trace: isCI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
