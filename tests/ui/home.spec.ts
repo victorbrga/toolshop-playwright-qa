@@ -1,8 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../fixtures/test';
 
-test('home abre e lista os produtos da loja', async ({ page }) => {
-  await page.goto('/');
+test('home abre e lista os produtos da loja', async ({ page, homePage }) => {
+  await homePage.goto();
 
   await expect(page).toHaveTitle(/Toolshop/);
-  await expect(page.getByRole('heading', { name: 'Combination Pliers' })).toBeVisible();
+  await expect(homePage.productNames).toHaveCount(9);
 });
