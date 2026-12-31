@@ -4,7 +4,7 @@ Automação de testes de UI e API do [Toolshop](https://github.com/testsmith-io/
 (Practice Software Testing) com Playwright e TypeScript, rodando contra a aplicação
 em Docker.
 
-> **Status:** os 71 cenários do [plano de testes](docs/test-plan.md) estão automatizados.
+> **Status:** os 73 cenários do [plano de testes](docs/test-plan.md) estão automatizados.
 > O próximo passo é a esteira no GitHub Actions (veja o [roadmap](#roadmap)).
 
 ## Objetivo

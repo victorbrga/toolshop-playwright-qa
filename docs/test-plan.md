@@ -19,8 +19,9 @@ A prioridade vem do risco: probabilidade de falha × impacto no negócio.
 | R2. Cobrar um valor errado | Alta (defeitos encontrados) | Alto | CMP-01, CMP-19, ADM-06 |
 | R3. Criar pedido duplicado, vazio, órfão ou sem pagamento válido | Alta (defeitos encontrados) | Alto | CMP-10, CMP-11, CMP-20, CMP-21, CMP-22, CMP-26 |
 | R4. Expor dados ou funções de outro usuário | Alta (defeitos encontrados) | Alto | CMP-15, LOG-08, LOG-09, ADM-01 a ADM-04, ADM-06, ADM-07, CMP-27, CTT-14, REG-04, LOG-15 |
-| R5. Impedir o cliente de entrar ou facilitar invasão | Média | Alto | LOG-01, LOG-02, LOG-03, LOG-10 |
+| R5. Impedir o cliente de entrar ou facilitar invasão | Média | Alto | LOG-01, LOG-02, LOG-03, LOG-10, PRF-01 |
 | R6. Perder mensagens de clientes sem avisar | Média | Médio | CTT-01, CTT-07, CTT-08 |
+| R7. Perder dados do cadastro sem avisar | Alta (defeito encontrado) | Médio | PRF-02 |
 
 ## 3. Escopo
 
@@ -55,7 +56,7 @@ produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03
 | Entrega | Conteúdo | API | UI | Híbrido | Total |
 |---|---|---|---|---|---|
 | **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 29 | 10 | 1 | 40 |
-| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 7 | 21 | 3 | 31 |
+| **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 7 | 23 | 3 | 33 |
 
 **A suíte principal, com as duas entregas, roda na esteira** (`npm run test:ci`) em cada pull request. Os testes que
 demonstram defeitos conhecidos ficam em um workflow separado (seção 10). A tag `@extended` identifica a Entrega 2.
@@ -166,7 +167,7 @@ teste confirma também que **nada foi gravado**.
 | CTT-13 | A API aplica o mínimo de 50 caracteres `BUG-16` | BVA | API | P1 | 1 | 49 recusada com 422; 50 aceita |
 | CTT-14 | Cliente não responde à mensagem de outro cliente `BUG-19` | EP | API | P1 | 1 | 403 ou 404 e nenhuma resposta gravada |
 
-## 8. Autorização, cadastro, consistência e acessibilidade
+## 8. Autorização, cadastro, perfil, consistência e acessibilidade
 
 | ID | Cenário | Técnica | Camada | Prior. | Entrega | Resultado esperado |
 |---|---|---|---|---|---|---|
@@ -182,6 +183,8 @@ teste confirma também que **nada foi gravado**.
 | REG-03 | Campos obrigatórios ausentes no cadastro | EP | API | P2 | 2 | 422 com um erro por campo |
 | REG-04 | Cadastro com `role: admin` não concede privilégio | EP | API | P1 | 1 | Usuário criado recebe 403 em `GET /users` |
 | HYB-01 | Produto criado pela API aparece na busca da loja | EP | Híbrido | P1 | 1 | Mesmo nome e mesmo preço na tela |
+| PRF-01 | Senha atual errada não troca a senha | EP | UI | P2 | 2 | Erro na tela, login recusado com a senha nova e aceito com a original |
+| PRF-02 | Salvar o perfil não perde dados do cliente `BUG-30` | EP | UI | P2 | 2 | Telefone e cidade gravados, e todos os outros dados iguais, pela API |
 | ACC-01 | Botões só com ícone têm nome acessível `BUG-10` | EP | UI | P2 | 2 | "Mostrar senha" e remover item do carrinho encontrados pelo papel e pelo nome |
 
 ## 9. Ambiente e dados
