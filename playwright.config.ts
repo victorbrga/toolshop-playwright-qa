@@ -9,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   // Impede que um test.only esquecido esconda o resto da suíte na esteira.
   forbidOnly: isCI,
-  // Sem retry local: um teste instável precisa aparecer, não ser mascarado.
+  // Na esteira, a repetição só serve para gravar o trace: `test:ci` reprova quem passa apenas nela.
   retries: isCI ? 2 : 0,
   // Um teste por vez: criar um produto apaga todo o cache do Toolshop, e uma requisição
   // simultânea pode receber 401 mesmo com um token válido.

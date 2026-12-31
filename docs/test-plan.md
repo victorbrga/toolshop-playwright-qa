@@ -57,8 +57,8 @@ produto sem estoque, por exemplo, existe na tela (CMP-02) e falta na API (CMP-03
 | **1. Essencial** | Todos os P1 e os negativos que completam os fluxos críticos | 29 | 10 | 1 | 40 |
 | **2. Expansão** | Demais P2: acessibilidade, mobile, validações e consistência | 7 | 21 | 3 | 31 |
 
-**Só a Entrega 1 roda na esteira** (`npm run test:ci`) e bloqueia o merge: ela cobre os riscos mais altos e mantém a
-resposta rápida em cada pull request. Os testes da Entrega 2 levam a tag `@extended` e rodam localmente, com `npm test`.
+**A suíte principal, com as duas entregas, roda na esteira** (`npm run test:ci`) em cada pull request. Os testes que
+demonstram defeitos conhecidos ficam em um workflow separado (seção 10). A tag `@extended` identifica a Entrega 2.
 
 ### 4.3 Técnicas de design
 
@@ -196,7 +196,7 @@ teste confirma também que **nada foi gravado**.
 Os cenários marcados com `BUG-xx` ([lista completa](exploratory/README.md#defeitos-encontrados)) descrevem o comportamento **correto**, então falham enquanto o
 defeito existir. A falha não é escondida nem invertida:
 
-- os testes recebem a tag `@known-defect` e rodam em uma execução separada, visível no relatório;
+- os testes recebem a tag `@known-defect` e rodam em um workflow próprio (`known-defects.yml`), iniciado manualmente;
 - a suíte principal não os inclui, então um vermelho nela indica sempre uma regressão nova;
 - quando o defeito é corrigido, o teste passa, perde a tag e entra na suíte principal.
 

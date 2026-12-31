@@ -1,0 +1,40 @@
+name: Defeitos conhecidos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  known-defects:
+    name: Testes dos defeitos conhecidos
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependências e navegador
+        run: npm run setup && npx playwright install-deps chromium
+      - name: Ligar o Toolshop
+        run: npm run toolshop
+      - name: Rodar os testes de defeitos (falhas esperadas)
+        # A falha é o resultado esperado: só um problema no preparo reprova este workflow.
+        continue-on-error: true
+        run: npm run test:defects -- --retries=0 --trace=retain-on-failure
+      - name: Guardar o relatório
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: known-defects-report
+          path: playwright-report/
+          retention-days: 14
+      - name: Explicar o resultado
+        run: |
+          {
+            echo "Cada teste vermelho demonstra um defeito que ainda existe no Toolshop."
+            echo "Um teste verde indica que o defeito foi corrigido e que a tag @known-defect pode sair."
+          } >> "$GITHUB_STEP_SUMMARY"
