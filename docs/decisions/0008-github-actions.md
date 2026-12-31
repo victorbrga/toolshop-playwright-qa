@@ -1,5 +1,7 @@
 # ADR 0008: GitHub Actions como CI/CD
 
+[English version](../en/decisions/0008-github-actions.md)
+
 - Status: Aceito
 - Data: 2026-12-26 (atualizado em 2026-12-30: testes que rodam na esteira)
 

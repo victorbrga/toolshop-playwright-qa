@@ -1,5 +1,7 @@
 # Registro de decisões (ADRs)
 
+[English version](../en/decisions/README.md)
+
 Um ADR (Architecture Decision Record) registra **uma** decisão técnica: o contexto,
 o que foi decidido, as alternativas e as consequências. O objetivo é que qualquer
 pessoa entenda **por que** o projeto é como é, sem depender da memória de quem decidiu.

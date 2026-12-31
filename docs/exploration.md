@@ -1,8 +1,10 @@
 # Exploração do Toolshop
 
+[English version](en/exploration.md)
+
 Registro da exploração feita antes de automatizar. Ele mostra o que foi observado na aplicação, os riscos
 encontrados e de onde vieram os cenários do [plano de testes](test-plan.md). A exploração aprofundada (limites,
-segurança, concorrência e acessibilidade) está nas [sessões exploratórias](exploratory/README.md).
+segurança, concorrência e acessibilidade) está nas [sessões exploratórias](bugs.md).
 
 | | |
 |---|---|
@@ -64,7 +66,7 @@ O Toolshop também tem atributos `data-test` em quase todos os elementos. Eles s
 ## 4. Achados
 
 Os defeitos confirmados nas sessões exploratórias estão consolidados, com severidade, em
-[exploratory/README.md](exploratory/README.md#defeitos-encontrados) (BUG-01 a BUG-30). Observações desta
+[bugs.md](bugs.md#defeitos-encontrados) (BUG-01 a BUG-30). Observações desta
 primeira passada que não viraram defeito:
 
 | # | Observação | Situação |

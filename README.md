@@ -1,3 +1,5 @@
+[Read in English](README.en.md)
+
 # Toolshop QA: testes de API e UI com Playwright e TypeScript
 
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge)
@@ -30,7 +32,7 @@ uma loja virtual de treino, e confere se cada compra, login e cadastro aconteceu
 | A consulta da fatura devolve o **número completo do cartão e o CVV** (BUG-22) | Alta | CMP-27 |
 | A tela confirma que salvou o perfil, mas **apaga o número do endereço** (BUG-30) | Alta | PRF-02 |
 
-Veja a [lista completa](docs/exploratory/README.md#defeitos-encontrados). A versão testada não é a que o Toolshop oferece com
+Veja a [lista completa](docs/bugs.md#defeitos-encontrados). A versão testada não é a que o Toolshop oferece com
 defeitos propositais.
 
 Os testes desses defeitos descrevem o comportamento correto, então **falham até a correção**. Eles rodam em uma execução
@@ -124,5 +126,9 @@ docs/        plano de testes, exploração, uso de IA e decisões
 ```
 
 - [Plano de testes](docs/test-plan.md): cenários, prioridades e o que ficou de fora, com o motivo
-- [Defeitos e sessões exploratórias](docs/exploratory/README.md)
+- [Defeitos e sessões exploratórias](docs/bugs.md)
 - [Decisões de arquitetura](docs/decisions/README.md): contexto e alternativas de cada escolha
+
+## Licença
+
+© 2026 victorbrga. Distribuído sob a [licença MIT](LICENSE). Ferramentas e arquivos de terceiros seguem as próprias licenças.

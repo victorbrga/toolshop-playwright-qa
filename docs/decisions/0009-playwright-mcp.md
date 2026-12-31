@@ -1,5 +1,7 @@
 # ADR 0009: Playwright MCP em desenvolvimento
 
+[English version](../en/decisions/0009-playwright-mcp.md)
+
 - Status: Aceito
 - Data: 2026-12-26
 

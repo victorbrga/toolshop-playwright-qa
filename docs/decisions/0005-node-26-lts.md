@@ -1,5 +1,7 @@
 # ADR 0005: Node.js 26 (LTS ativo)
 
+[English version](../en/decisions/0005-node-26-lts.md)
+
 - Status: Aceito
 - Data: 2026-12-26
 

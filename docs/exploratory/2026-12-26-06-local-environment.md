@@ -1,5 +1,7 @@
 # Sessão 06: ambiente local
 
+[English version](../en/exploratory/2026-12-26-06-local-environment.md)
+
 **Charter:** explorar o Toolshop local pela API e pela tela, com ações que gravam ou expõem dados, para descobrir se
 os defeitos do site público se repetem e se as regras de pedido e de autorização resistem a uso indevido.
 

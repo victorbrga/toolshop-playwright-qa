@@ -1,5 +1,7 @@
 # ADR 0007: Relatório HTML nativo e Allure para histórico
 
+[English version](../en/decisions/0007-reporting.md)
+
 - Status: Aceito
 - Data: 2026-12-26
 

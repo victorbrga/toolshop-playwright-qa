@@ -1,8 +1,10 @@
 # Plano de testes
 
+[English version](en/test-plan.md)
+
 Este plano define o que é testado no Toolshop, em qual camada, com qual prioridade e qual resultado prova que o
 comportamento está correto. Os cenários nasceram da [exploração](exploration.md) e das
-[sessões exploratórias](exploratory/README.md).
+[sessões exploratórias](bugs.md).
 
 ## 1. Objetivo
 
@@ -201,7 +203,7 @@ teste confirma também que **nada foi gravado**.
 
 ## 10. Defeitos conhecidos
 
-Os cenários marcados com `BUG-xx` ([lista completa](exploratory/README.md#defeitos-encontrados)) descrevem o comportamento **correto**, então falham enquanto o
+Os cenários marcados com `BUG-xx` ([lista completa](bugs.md#defeitos-encontrados)) descrevem o comportamento **correto**, então falham enquanto o
 defeito existir. A falha não é escondida nem invertida:
 
 - os testes recebem a tag `@known-defect` e rodam em um workflow próprio (`known-defects.yml`), iniciado manualmente;

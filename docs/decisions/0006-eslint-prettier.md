@@ -1,5 +1,7 @@
 # ADR 0006: ESLint com eslint-plugin-playwright e Prettier
 
+[English version](../en/decisions/0006-eslint-prettier.md)
+
 - Status: Aceito
 - Data: 2026-12-26
 

@@ -1,5 +1,7 @@
 # ADR 0010: Test Agents do Playwright
 
+[English version](../en/decisions/0010-test-agents.md)
+
 - Status: Aceito
 - Data: 2026-12-26
 

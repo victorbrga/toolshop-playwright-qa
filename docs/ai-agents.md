@@ -1,5 +1,7 @@
 # Test Agents do Playwright: uso e análise
 
+[English version](en/ai-agents.md)
+
 Os Test Agents são três agentes de IA do Playwright: o **planner** explora a tela e escreve um plano, o **generator**
 transforma o plano em teste e o **healer** investiga testes que falham. Aqui eles cobriram um fluxo novo, a página de
 perfil do cliente, com revisão humana em cada etapa ([ADR 0010](decisions/0010-test-agents.md)).
@@ -19,7 +21,7 @@ As durações são só do agente, sem o tempo de revisão. A do planner é a da 
 
 O **BUG-30** é o achado principal: ao salvar o perfil, a loja apaga o número do endereço e mostra uma mensagem de
 sucesso. Ele foi reproduzido fora do agente antes de entrar na
-[lista de defeitos](exploratory/README.md#defeitos-encontrados).
+[lista de defeitos](bugs.md#defeitos-encontrados).
 
 ## O que funcionou
 

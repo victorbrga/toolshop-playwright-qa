@@ -1,5 +1,7 @@
 # ADR 0011: Applitools para testes visuais
 
+[English version](../en/decisions/0011-applitools.md)
+
 - Status: Descartado
 - Data: 2026-12-26
 

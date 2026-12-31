@@ -1,5 +1,7 @@
 # ADR 0001: TypeScript em modo strict
 
+[English version](../en/decisions/0001-typescript-strict.md)
+
 - Status: Aceito
 - Data: 2026-12-26
 

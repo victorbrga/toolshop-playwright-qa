@@ -1,5 +1,7 @@
 # ADR 0004: Toolshop em Docker, local e no CI
 
+[English version](../en/decisions/0004-toolshop-in-docker.md)
+
 - Status: Aceito
 - Data: 2026-12-26 (atualizado em 2026-12-30: versão e forma de subir)
 

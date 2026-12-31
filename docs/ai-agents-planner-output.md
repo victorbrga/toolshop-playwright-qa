@@ -1,5 +1,7 @@
 # Plano gerado pelo planner: página /account/profile
 
+[English version](en/ai-agents-planner-output.md)
+
 > Saída original do agente **planner**, mantida sem edição a partir da linha abaixo. A análise está em
 > [ai-agents.md](ai-agents.md). O plano oficial do projeto é o [test-plan.md](test-plan.md).
 

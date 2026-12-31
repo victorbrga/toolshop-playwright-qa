@@ -1,5 +1,7 @@
 # Sessões exploratórias
 
+[English version](en/bugs.md)
+
 Registro dos testes exploratórios feitos além da automação. Cada sessão tem um **charter**, ou seja, um
 objetivo com foco definido:
 
@@ -12,16 +14,16 @@ mesmo para o que ainda não virou teste automatizado.
 
 | # | Data | Charter (resumo) | Achados |
 |---|---|---|---|
-| [01](2026-12-26-01-search.md) | 2026-12-26 | Busca com entradas vazias, extremas e maliciosas | 3 |
-| [02](2026-12-26-02-cart.md) | 2026-12-26 | Carrinho com quantidades limite, item sem estoque e ações repetidas | 3 |
-| [03](2026-12-26-03-checkout.md) | 2026-12-26 | Checkout com carrinho inválido, pagamento inválido e autorização | 3 |
-| [04](2026-12-26-04-login.md) | 2026-12-26 | Login com entradas inválidas, só teclado e mobile | 2 |
-| [05](2026-12-26-05-contact.md) | 2026-12-26 | Contato com entradas extremas, unicode e anexos inválidos | 2 |
-| [06](2026-12-26-06-local-environment.md) | 2026-12-26 | Pedidos, autorização e regras no ambiente local, com ações que gravam dados | 9 |
+| [01](exploratory/2026-12-26-01-search.md) | 2026-12-26 | Busca com entradas vazias, extremas e maliciosas | 3 |
+| [02](exploratory/2026-12-26-02-cart.md) | 2026-12-26 | Carrinho com quantidades limite, item sem estoque e ações repetidas | 3 |
+| [03](exploratory/2026-12-26-03-checkout.md) | 2026-12-26 | Checkout com carrinho inválido, pagamento inválido e autorização | 3 |
+| [04](exploratory/2026-12-26-04-login.md) | 2026-12-26 | Login com entradas inválidas, só teclado e mobile | 2 |
+| [05](exploratory/2026-12-26-05-contact.md) | 2026-12-26 | Contato com entradas extremas, unicode e anexos inválidos | 2 |
+| [06](exploratory/2026-12-26-06-local-environment.md) | 2026-12-26 | Pedidos, autorização e regras no ambiente local, com ações que gravam dados | 9 |
 
 ## Defeitos encontrados
 
-Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de testes](../test-plan.md).
+Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de testes](test-plan.md).
 
 | ID | Defeito | Severidade | Sessão |
 |---|---|---|---|
@@ -59,4 +61,4 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 ## Testes restritos ao ambiente local
 
 Testes que gravam conteúdo malicioso, bloqueiam contas ou tentam acessar dados de outras pessoas foram feitos somente no
-Toolshop local em Docker ([sessão 06](2026-12-26-06-local-environment.md)), porque o site público é compartilhado.
+Toolshop local em Docker ([sessão 06](exploratory/2026-12-26-06-local-environment.md)), porque o site público é compartilhado.

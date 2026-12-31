@@ -1,5 +1,7 @@
 # ADR 0002: @playwright/test como framework de testes
 
+[English version](../en/decisions/0002-playwright-test.md)
+
 - Status: Aceito
 - Data: 2026-12-26 (atualizado em 2026-12-31: navegadores)
 

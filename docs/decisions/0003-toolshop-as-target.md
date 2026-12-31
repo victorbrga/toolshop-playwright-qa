@@ -1,5 +1,7 @@
 # ADR 0003: Toolshop como aplicação alvo
 
+[English version](../en/decisions/0003-toolshop-as-target.md)
+
 - Status: Aceito
 - Data: 2026-12-26 (atualizado em 2026-12-31: uso da versão com bugs)
 
