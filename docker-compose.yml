@@ -1,4 +1,3 @@
-# Toolshop, a loja testada por este projeto. Use `npm run toolshop`.
 name: toolshop
 
 services:

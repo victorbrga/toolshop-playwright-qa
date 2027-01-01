@@ -62,7 +62,6 @@ export const test = base.extend<Fixtures>({
     await deleteCart(request, cartId);
   },
 
-  // O mesmo carrinho de `cartId`, com 1 unidade de um produto em estoque.
   filledCartId: async ({ request, cartId, createProduct }, use) => {
     const product = await createProduct({ stock: 10 });
     const response = await addToCart(request, cartId, product.id, 1);
@@ -70,7 +69,6 @@ export const test = base.extend<Fixtures>({
     await use(cartId);
   },
 
-  // Pedido feito pelo cliente de `customerToken`.
   order: async ({ request, customerToken, filledCartId }, use) => {
     const response = await placeOrder(request, customerToken, filledCartId);
     expect(response.status(), 'criação do pedido de teste').toBe(201);
@@ -115,7 +113,6 @@ export const test = base.extend<Fixtures>({
     await use(new CheckoutPage(page));
   },
 
-  // Cliente logado, com 1 produto no carrinho, na etapa de pagamento.
   customerPaymentPage: async (
     { page, customerToken, filledCartId, checkoutPage },
     use,

@@ -13,7 +13,6 @@ const ADDRESS = {
   postal_code: '1011AB',
 };
 
-/** Dados válidos e únicos, no formato que o cadastro espera. */
 export function buildCustomerData() {
   const id = randomUUID();
   return {

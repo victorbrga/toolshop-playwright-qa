@@ -21,7 +21,6 @@ export default tseslint.config(
     files: ['tests/**/*.ts'],
     extends: [playwright.configs['flat/recommended']],
     rules: {
-      // Antipadrões que o projeto proíbe: erro, não aviso.
       'playwright/expect-expect': 'error',
       'playwright/no-wait-for-timeout': 'error',
       'playwright/no-networkidle': 'error',

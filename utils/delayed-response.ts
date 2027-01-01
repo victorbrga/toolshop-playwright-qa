@@ -1,6 +1,5 @@
 import type { Page, Route } from '@playwright/test';
 
-/** Libera uma chamada segurada com `page.route` e espera a tela refletir a resposta. */
 export async function releaseResponse(page: Page, route: Route) {
   const response = page.waitForResponse((received) => received.request() === route.request());
   await route.continue();
