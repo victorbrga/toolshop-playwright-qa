@@ -48,6 +48,8 @@ npm run toolshop   # starts the store, waits for it to respond and creates the d
 npm test           # runs the main suite
 ```
 
+On a laptop, the main suite takes 2 to 3 minutes; in the pipeline, less than 1.
+
 The first time, the second command downloads about 420 MB. Each run of it recreates the store's data, and
 `npm run toolshop:stop` shuts everything down and deletes that data.
 
@@ -81,7 +83,7 @@ The tests run against the local Toolshop, version 2.5, not against the public si
 | Symptom | Solution |
 |---|---|
 | `port is already allocated` | Another program uses port 4200 or 8091; close it and run `npm run toolshop` again |
-| `The Toolshop did not respond` | The store is off; run `npm run toolshop` |
+| `O Toolshop não respondeu` (the Toolshop did not respond) | The store is off; run `npm run toolshop` |
 | Browser does not open on Linux (`missing dependencies`) | Run `npx playwright install-deps chromium` |
 | Tests that create customers are slow or fail without internet | The store's sign-up checks an external leaked-password service; connect to the internet and run again |
 | Very slow on a Mac with Apple chip | The Toolshop images are only for Intel/AMD and run through emulation |
@@ -114,6 +116,8 @@ AI helped throughout the project, as support. Deciding what passes or fails is a
 
 ## Structure and documentation
 
+The documentation is available in English. Test names, code comments, commits and the Allure report are in Portuguese.
+
 ```text
 tests/
   ui/        interface tests
@@ -129,6 +133,6 @@ docs/        test plan, exploration, AI use and decisions
 - [Defects and exploratory sessions](docs/en/bugs.md)
 - [Architecture decisions](docs/en/decisions/README.md): context and alternatives for each choice
 
-## Copyright
+## License
 
 © 2026 victorbrga. Licensed under the [MIT License](LICENSE). Tools and third-party files follow their own licenses.

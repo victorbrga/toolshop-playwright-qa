@@ -1,25 +1,6 @@
-# Sessões exploratórias
+# Defeitos e sessões exploratórias
 
 [English version](en/bugs.md)
-
-Registro dos testes exploratórios feitos além da automação. Cada sessão tem um **charter**, ou seja, um
-objetivo com foco definido:
-
-> *Explorar [área] com [recurso] para descobrir [tipo de informação].*
-
-A sessão registra o que foi feito, os bugs e as dúvidas encontrados, e as ideias de teste geradas. Isso vale
-mesmo para o que ainda não virou teste automatizado.
-
-## Sessões
-
-| # | Data | Charter (resumo) | Achados |
-|---|---|---|---|
-| [01](exploratory/2026-12-26-01-search.md) | 2026-12-26 | Busca com entradas vazias, extremas e maliciosas | 3 |
-| [02](exploratory/2026-12-26-02-cart.md) | 2026-12-26 | Carrinho com quantidades limite, item sem estoque e ações repetidas | 3 |
-| [03](exploratory/2026-12-26-03-checkout.md) | 2026-12-26 | Checkout com carrinho inválido, pagamento inválido e autorização | 3 |
-| [04](exploratory/2026-12-26-04-login.md) | 2026-12-26 | Login com entradas inválidas, só teclado e mobile | 2 |
-| [05](exploratory/2026-12-26-05-contact.md) | 2026-12-26 | Contato com entradas extremas, unicode e anexos inválidos | 2 |
-| [06](exploratory/2026-12-26-06-local-environment.md) | 2026-12-26 | Pedidos, autorização e regras no ambiente local, com ações que gravam dados | 9 |
 
 ## Defeitos encontrados
 
@@ -57,6 +38,25 @@ Severidade pelo impacto no negócio. As IDs `BUG-xx` são citadas no [plano de t
 | BUG-28 | A busca devolve 0 resultados quando o termo tem uma palavra de 1 ou 2 letras, mesmo com o nome exato do produto ("M4 Nuts", "Tape Measure 5m") | Média | Automação do HYB-01 |
 | BUG-29 | Um token encerrado no logout **volta a valer** quando um produto é criado, até vencer (5 minutos): a loja limpa todo o cache, inclusive a lista de tokens encerrados. Ocorre com o cache em arquivo, padrão da imagem oficial | Média | Revisão da suíte (ADM-04) |
 | BUG-30 | Salvar o perfil **apaga o número do endereço**, e a tela confirma que deu certo: o formulário não tem esse campo, e a API grava o valor vazio (`PUT /users/{id}`) | Alta | Automação do PRF-02 |
+
+## Sessões
+
+Registro dos testes exploratórios feitos além da automação. Cada sessão tem um **charter**, ou seja, um
+objetivo com foco definido:
+
+> *Explorar [área] com [recurso] para descobrir [tipo de informação].*
+
+A sessão registra o que foi feito, os bugs e as dúvidas encontrados, e as ideias de teste geradas. Isso vale
+mesmo para o que ainda não virou teste automatizado.
+
+| # | Data | Charter (resumo) | Achados |
+|---|---|---|---|
+| [01](exploratory/2026-12-26-01-search.md) | 2026-12-26 | Busca com entradas vazias, extremas e maliciosas | 3 |
+| [02](exploratory/2026-12-26-02-cart.md) | 2026-12-26 | Carrinho com quantidades limite, item sem estoque e ações repetidas | 3 |
+| [03](exploratory/2026-12-26-03-checkout.md) | 2026-12-26 | Checkout com carrinho inválido, pagamento inválido e autorização | 3 |
+| [04](exploratory/2026-12-26-04-login.md) | 2026-12-26 | Login com entradas inválidas, só teclado e mobile | 2 |
+| [05](exploratory/2026-12-26-05-contact.md) | 2026-12-26 | Contato com entradas extremas, unicode e anexos inválidos | 2 |
+| [06](exploratory/2026-12-26-06-local-environment.md) | 2026-12-26 | Pedidos, autorização e regras no ambiente local, com ações que gravam dados | 9 |
 
 ## Testes restritos ao ambiente local
 

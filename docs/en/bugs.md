@@ -1,25 +1,6 @@
 [Versão em português](../bugs.md)
 
-# Exploratory sessions
-
-Record of the exploratory tests done beyond automation. Each session has a **charter**, that is, a
-goal with a defined focus:
-
-> *Explore [area] with [resource] to discover [type of information].*
-
-The session records what was done, the bugs and open questions found, and the test ideas generated. This applies
-even to what has not yet become an automated test.
-
-## Sessions
-
-| # | Date | Charter (summary) | Findings |
-|---|---|---|---|
-| [01](exploratory/2026-12-26-01-search.md) | 2026-12-26 | Search with empty, extreme and malicious inputs | 3 |
-| [02](exploratory/2026-12-26-02-cart.md) | 2026-12-26 | Cart with limit quantities, out-of-stock items and repeated actions | 3 |
-| [03](exploratory/2026-12-26-03-checkout.md) | 2026-12-26 | Checkout with invalid cart, invalid payment and authorization | 3 |
-| [04](exploratory/2026-12-26-04-login.md) | 2026-12-26 | Login with invalid inputs, keyboard only and mobile | 2 |
-| [05](exploratory/2026-12-26-05-contact.md) | 2026-12-26 | Contact with extreme inputs, unicode and invalid attachments | 2 |
-| [06](exploratory/2026-12-26-06-local-environment.md) | 2026-12-26 | Orders, authorization and rules in the local environment, with actions that write data | 9 |
+# Defects and exploratory sessions
 
 ## Defects found
 
@@ -57,6 +38,25 @@ Severity by business impact. The `BUG-xx` IDs are cited in the [test plan](test-
 | BUG-28 | Search returns 0 results when the term has a one- or two-letter word, even with the exact product name ("M4 Nuts", "Tape Measure 5m") | Medium | Automation of HYB-01 |
 | BUG-29 | A token ended at logout **becomes valid again** when a product is created, until it expires (5 minutes): the store clears the whole cache, including the list of ended tokens. It happens with the file cache, the default of the official image | Medium | Suite review (ADM-04) |
 | BUG-30 | Saving the profile **erases the house number**, and the screen confirms it worked: the form has no such field, and the API saves an empty value (`PUT /users/{id}`) | High | Automation of PRF-02 |
+
+## Sessions
+
+Record of the exploratory tests done beyond automation. Each session has a **charter**, that is, a
+goal with a defined focus:
+
+> *Explore [area] with [resource] to discover [type of information].*
+
+The session records what was done, the bugs and open questions found, and the test ideas generated. This applies
+even to what has not yet become an automated test.
+
+| # | Date | Charter (summary) | Findings |
+|---|---|---|---|
+| [01](exploratory/2026-12-26-01-search.md) | 2026-12-26 | Search with empty, extreme and malicious inputs | 3 |
+| [02](exploratory/2026-12-26-02-cart.md) | 2026-12-26 | Cart with limit quantities, out-of-stock items and repeated actions | 3 |
+| [03](exploratory/2026-12-26-03-checkout.md) | 2026-12-26 | Checkout with invalid cart, invalid payment and authorization | 3 |
+| [04](exploratory/2026-12-26-04-login.md) | 2026-12-26 | Login with invalid inputs, keyboard only and mobile | 2 |
+| [05](exploratory/2026-12-26-05-contact.md) | 2026-12-26 | Contact with extreme inputs, unicode and invalid attachments | 2 |
+| [06](exploratory/2026-12-26-06-local-environment.md) | 2026-12-26 | Orders, authorization and rules in the local environment, with actions that write data | 9 |
 
 ## Tests restricted to the local environment
 

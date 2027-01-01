@@ -20,7 +20,7 @@ correct. The scenarios came from the [exploration](exploration.md) and the [expl
 | State transition | Testing the passage between states, such as cart → order |
 | Mutation | Breaking a rule on purpose to check that the test fails |
 | Oracle | What proves the result is correct, not only that the page loaded |
-| KLM | Time model for manual tasks, used in the estimate in section 12 |
+| KLM | Time model for manual tasks, used in the estimate in section 11 |
 
 ## 1. Goal
 
@@ -304,8 +304,8 @@ test('CMP-01: cliente logado conclui uma compra', async ({ page }) => {
 });
 ```
 
-The example is copied from the test code, so it keeps the Portuguese names used in the project: the code, the test names
-and the commits are in Portuguese, and only the documentation is in English.
+The example is copied from the test code, so it keeps the Portuguese test names and steps. File, function and variable names are
+in English.
 
 ## 13. Exit criteria
 

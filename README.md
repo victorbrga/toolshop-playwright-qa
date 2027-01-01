@@ -1,5 +1,5 @@
 # Toolshop QA: testes de API e UI com Playwright e TypeScript
-[Access english documentation](README.en.md)
+[Access English documentation](README.en.md)
 
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
@@ -46,6 +46,8 @@ npm run setup      # instala as dependências e o navegador e cria o .env
 npm run toolshop   # liga a loja, espera ela responder e cria os dados
 npm test           # roda a suíte principal
 ```
+
+Em um notebook, a suíte principal leva de 2 a 3 minutos; na esteira, menos de 1.
 
 Na primeira vez, o segundo comando baixa cerca de 420 MB. Cada execução dele recria os dados da loja, e
 `npm run toolshop:stop` desliga tudo e apaga esses dados.

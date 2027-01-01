@@ -21,7 +21,7 @@ comportamento está correto. Os cenários nasceram da [exploração](exploration
 | Transição de estado | Testar a passagem entre estados, como carrinho → pedido |
 | Mutação | Quebrar uma regra de propósito para ver se o teste falha |
 | Oráculo | O que prova que o resultado está certo, e não só que a página carregou |
-| KLM | Modelo de tempo para tarefas manuais, usado na estimativa da seção 12 |
+| KLM | Modelo de tempo para tarefas manuais, usado na estimativa da seção 11 |
 
 ## 1. Objetivo
 
